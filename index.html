@@ -1368,7 +1368,7 @@ const RULE_LABELS = {
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
   'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
-  'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤',
+  'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤', 'spacing-compound': '띄어쓰기: 한 낱말(끌어당기다, 밀어내다)',
 };
 function ruleLabel(rule) {
   if (RULE_LABELS[rule]) return RULE_LABELS[rule];
@@ -2636,7 +2636,17 @@ function checkTypos(st, field, ctx) {
     const re = new RegExp(`(${C.adv.map(escRe).join('|')})(?=[가-힣])`, 'g');
     add('warn', 'spacing-adv', '꾸며 주는 말 뒤는 띄어 써요 {n}곳 (열심히함 → 열심히 함)', '한 칸 띄우기', find(re).map(h => [h[0], h[1] + 1, h]), (h) => ({ s: h[2][1], e: h[2][1], rep: ' ' }));
   }
+  // 띄어쓰기: 사전에 한 낱말로 오른 말 (끌어 당기는 → 끌어당기는). '이끌어 내다', '-어 보다'처럼 띄어도 되는 말은 넣지 않는다
+  // 찾은 자리는 '끌어 ' (뒤 공백까지). 색칠은 다음 글자까지, 고침은 그 공백 하나 지우기
+  add('warn', 'spacing-compound', "한 낱말이라 붙여 써요 {n}곳 (끌어 당기는 → 끌어당기는)", '붙여 쓰기', find(COMPOUND_RE).map(h => [h[0], h[1] + 1, h]), (h) => ({ s: h[2][1] - 1, e: h[2][1], rep: '' }));
 }
+const NAE = '(?:내(?![리려])|낸|냄|냈)';
+const COMPOUND_SPLIT = [
+  ['끌어', '당[기겨긴김겼]'], ['끌어', '올[리려린림렸]'], ['받아', '들[이여인임였]'], ['빠져', '나[가간감갔]'],
+  ['밀어', NAE], ['나타', NAE], ['드러', NAE], ['찾아', NAE], ['알아', NAE], ['밝혀', NAE],
+  ['들여다', '[보봄본봤]'], ['바라', '[보봄본봤]'], ['되돌아', '[보봄본봤]'],
+];
+const COMPOUND_RE = new RegExp(`(?<![가-힣])(?:${COMPOUND_SPLIT.map(([a, b]) => `${a} (?=${b})`).join('|')})`, 'g');
 
 /* =====================================================================
    자동으로 고친 글: 기계적으로 고칠 수 있는 지적만 고친다
