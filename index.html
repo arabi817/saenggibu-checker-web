@@ -2081,7 +2081,9 @@ function checkEnding(st, field, ctx) {
   if (!sents.length) return;
   let tt = t.replace(/\s+$/, '');
   // 동아리: 특기사항 없이 이름만 있는 기록 '(배구반 : 방과후학교스포츠클럽)'이 끝에 있으면 그 앞 기록의 끝을 본다
-  if (field.item === 'club') { let prev; do { prev = tt; tt = tt.replace(/(^|\.\s*)\([^()]{1,40}\)$/, '$1').replace(/\s+$/, ''); } while (tt !== prev); }
+  // 이름만 있는 기록이 여럿 이어져도 ('(자율배구2반 : 자율동아리) (배구반 : 방과후학교스포츠클럽)') 차례로 뗀다
+  // 엑셀 칸에서는 NEIS가 이름표를 공백 없이 붙여 적기도 한다 ('(…: 자율동아리)(…: 방과후학교스포츠클럽)')
+  if (field.item === 'club') { let prev; do { prev = tt; tt = tt.replace(/(^|\.\s*|\)\s*)\([^()]{1,30}\s*[:：]\s*[^()]{1,30}\)$/, '$1').replace(/\s+$/, ''); } while (tt !== prev); }
   if (tt && !tt.endsWith('.')) {
     ctx.add(st, field, { sev: 'error', rule: 'ending-period', reason: '마침표로 끝나지 않아요', suggest: '명사형 종결(~함.) 뒤에 마침표', ranges: [[Math.max(0, tt.length - 1), tt.length]] });
   }
@@ -2185,7 +2187,8 @@ function checkActivities(st, field, ctx, which) {
   for (const u of units) {
     if (u.status === 'officer') continue;
     if (!u.name) {
-      ctx.add(st, field, { sev: 'warn', rule: 'act-unknown', reason: `${which === 'auto' ? '활동표' : '진로활동 목록'}에서 찾지 못한 활동이에요. 명칭과 날짜를 확인해 주세요 (외부 공문 활동은 2개에 들지 않아요)`, ranges: [[Math.max(0, u.ps - 12), u.pe]], match: t.slice(Math.max(0, u.ps - 12), u.pe) });
+      const snip = t.slice(Math.max(0, u.ps - 12), u.pe).replace(/^\S*\s/, '');
+      ctx.add(st, field, { sev: 'warn', rule: 'act-unknown', reason: `${which === 'auto' ? '활동표' : '진로활동 목록'}에 없는 활동 '${snip}'. 학교 밖(공문) 활동이면 그대로 둬도 되지만 '서로 다른 활동 2개'에는 세지 않아요. 활동표 활동이면 명칭과 날짜를 활동표대로 고쳐요`, ranges: [[Math.max(0, u.ps - 12), u.pe]], match: t.slice(Math.max(0, u.ps - 12), u.pe) });
       continue;
     }
     const sameName = acts.filter(a => a.name === u.name);
@@ -2278,11 +2281,11 @@ function checkActivities(st, field, ctx, which) {
     const first = counted.filter(c => c.dates.every(d => semOf(d) === 1));
     for (const c of first) ctx.add(st, field, { sev: 'error', rule: 'career-sem1', reason: `1학년은 2학기 진로활동만 기재해요 (1학기는 자유학기). '${c.name}'`, ranges: [c.range] });
     const second = list.filter(c => c.dates.some(d => semOf(d) === 2));
-    if (second.length < 2) ctx.add(st, field, { sev: 'error', rule: 'act-count', reason: `진로활동 목록의 2학기 활동이 ${second.length}개예요 (1학년은 2학기 활동 2개 이상)`, ranges: [], match: '', keyExtra: 'count' });
+    if (second.length < 2) ctx.add(st, field, { sev: 'error', rule: 'act-count', reason: `진로활동 목록에 있는 2학기 활동을 ${second.length}개만 적었어요. 1학년은 2학기 진로활동을 서로 다른 것으로 2개 이상 적어야 해요`, ranges: [], match: '', keyExtra: 'count' });
     return;
   }
   const what = which === 'auto' ? '활동표' : '진로활동 목록';
-  if (list.length < 2) ctx.add(st, field, { sev: sevOf('error'), rule: 'act-count', reason: tPrefix + `${what}의 활동이 ${list.length}개예요 (서로 다른 활동 2개 이상, 학급 임원과 외부 공문 내용은 빼고 셈)`, ranges: [], match: '', keyExtra: 'count' });
+  if (list.length < 2) ctx.add(st, field, { sev: sevOf('error'), rule: 'act-count', reason: tPrefix + `${what}에 있는 활동을 ${list.length}개만 적었어요. ${what}의 서로 다른 활동을 2개 이상 적어야 해요 (같은 활동을 두 번 적은 것, 학급 임원 내용, 학교 밖 공문 활동은 세지 않음)`, ranges: [], match: '', keyExtra: 'count' });
   const sems = new Set(counted.flatMap(c => c.dates.map(semOf)));   // 같은 이름 활동도 학기는 따로 본다
   if (list.length >= 1 && sems.size === 1) ctx.add(st, field, { sev: sevOf('error'), rule: 'act-semester', reason: tPrefix + `${[...sems][0]}학기 활동만 있어요 (두 학기에 걸쳐 기재)`, ranges: [], match: '', keyExtra: 'sem' });
 }
@@ -2604,8 +2607,10 @@ function checkTypos(st, field, ctx) {
   if (!t || C.B.checkTypos === false || field.kind === 'award' || field.kind === 'hope') return;
   const prose = field.kind === 'narr' || field.kind === 'note' || field.kind === 'vol';
   const find = (re, src) => { src = src || t; const out = []; re.lastIndex = 0; let m; while ((m = re.exec(src))) { if (!m[0].length) { re.lastIndex++; continue; } out.push([m.index, m.index + m[0].length, m]); } return out; };
+  // 줄이 꺾여 이어 붙인 자리(wraps)의 공백은 원래 글에 없었을 수 있어 '떨어져 있음' 검사에서 뺀다
+  const WRAP_SPACE_RULES = new Set(['spacing-josa', 'spacing-compound', 'spacing-ha']);
   const add = (sev, rule, reason, suggest, hits, fix) => {
-    hits = hits.filter(h => !ctx.overlaps(st, field, h[0], h[1]));
+    hits = hits.filter(h => !ctx.overlaps(st, field, h[0], h[1]) && !(WRAP_SPACE_RULES.has(rule) && nearWrap(field, h[0], h[1])));
     if (!hits.length) return;
     ctx.add(st, field, { sev, rule, reason: reason.replace('{n}', hits.length), suggest, ranges: hits.map(h => [h[0], h[1]]), match: hits.map(h => t.slice(h[0], h[1])).join('|').slice(0, 40) || rule,
       fixes: fix ? hits.map(h => { const r = fix(h); return typeof r === 'object' ? r : { s: h[0], e: h[1], rep: r }; }) : null });
@@ -2926,9 +2931,11 @@ async function readXlsx(buf) {
         else val = v ? v.textContent : '';
         row[colIdx(c.getAttribute('r') || 'A1')] = val;
       }
-      rows.push([...row].map(x => (x == null ? '' : String(x)).trim()));
+      rows.push([...row].map(x => (x == null ? '' : String(x))));
     }
-    return { name: sh.name, rows: rows.filter(r => r.some(x => x)) };
+    // rows: 앞뒤 공백을 뗀 칸. raw: 원래 칸 (쪽이 넘어가며 나뉜 글을 이을 때 경계의 공백을 보려고 둔다)
+    const raw = rows.filter(r => r.some(x => x.trim()));
+    return { name: sh.name, rows: raw.map(r => r.map(x => x.trim())), raw };
   });
 }
 
@@ -3292,7 +3299,8 @@ function parseNeisRows(rows, opts) {
   let cur = { num: null, name: '', h: '' };                          // 지금 읽는 학생 (번호, 이름은 첫 줄에만 있음)
   const carry = {};
   for (const r of rows) {
-    const cells = (r || []).map(x => String(x == null ? '' : x).replace(/\r\n?/g, '\n').trim());
+    const rawCells = (r || []).map(x => String(x == null ? '' : x).replace(/\r\n?/g, '\n'));
+    const cells = rawCells.map(x => x.trim());
     const filled = cells.map((x, i) => [i, x]).filter(([, x]) => x);
     if (!filled.length) continue;
     // 'N학년 N반' 줄
@@ -3324,6 +3332,7 @@ function parseNeisRows(rows, opts) {
     const cn = /^(\d{1,2})\s*[\/\-]\s*(\d{1,2})$/.exec(get('clsnum'));
     if (cn) { carry.cls = cn[1]; num = +cn[2]; }
     let text = get(textKey);
+    const rawText = map.indexOf(textKey) >= 0 ? (rawCells[map.indexOf(textKey)] || '') : '';
     // 학생 줄: 번호와 이름이 함께 있거나 학번이 있음 (번호만 있는 줄은 쪽 번호 조각)
     const hCol = get('h').replace(/\D/g, '');
     const isStudentRow = (num != null && !!name) || isH(hCol);
@@ -3334,12 +3343,24 @@ function parseNeisRows(rows, opts) {
       cur = { num, name, h };
     }
     // 새 줄: 학생 줄이거나, 같은 학생의 영역이 바뀔 때. 쪽이 넘어가며 과목, 영역만 다시 찍힌 줄은 이어지는 내용
+    // 쪽이 넘어가면 NEIS가 번호, 이름까지 다시 찍는다: 같은 학생, 같은 영역(과목, 학기)이면 새 기록이 아니라 이어지는 내용
     const area = get('area');
-    const startsRecord = isStudentRow || (!!area && (!last || last.h !== cur.h || area !== last.area));
+    const pageRepeat = isStudentRow && !!last && last.h === cur.h && (carry.area || '') === (last.area || '') && (carry.subject || '') === (last.subject || '')
+      && neisNum(carry.sem) === last.sem && !/^희망분야$/.test(text.replace(/\s/g, ''));
+    const startsRecord = (isStudentRow && !pageRepeat) || (!!area && (!last || last.h !== cur.h || area !== last.area));
     if (!startsRecord) {                                             // 앞 줄에서 이어지는 내용 (쪽 넘김, 진로 특기사항)
       if (last && text) {
-        if (last.text) { (last.wraps = last.wraps || []).push(last.text.length); last.text += /\s$/.test(last.text) ? '' : ' '; }
+        if (last.text) {
+          if (opts.exactJoin) {
+            // 엑셀은 쪽 경계의 공백을 칸 끝(또는 앞)에 그대로 남긴다: 공백이 있었을 때만 띄우고, 없으면 붙인다 ('표준화검사 해|석' → 해석)
+            // 앞 글이 문장 끝(. 또는 괄호)이면 줄마다 따로 적힌 기록이라 띄운다 (동아리 기록 여럿)
+            const sp = last.endSp || /^\s/.test(rawText) || /[.!?)\]]$/.test(last.text);
+            if (opts.onJoin) opts.onJoin(last.text, text, sp);
+            if (sp) last.text += ' ';
+          } else { (last.wraps = last.wraps || []).push(last.text.length); last.text += /\s$/.test(last.text) ? '' : ' '; }
+        }
         last.text += maskPersonal(text);
+        last.endSp = /\s$/.test(rawText);
       }
       continue;
     }
@@ -3349,7 +3370,8 @@ function parseNeisRows(rows, opts) {
     else { const hm = /^희망\s*분야\s*[:：]?\s*(.*)$/.exec(text.split('\n')[0]); if (hm && carry.area && /진로/.test(carry.area)) { hope = hm[1].trim(); text = text.split('\n').slice(1).join('\n').trim(); } }
     last = { h: cur.h, name: cur.name, item: textKey.includes(':') ? textKey.split(':')[1] : (opts.item || itemFromWord(carry.area) || null),
       subject: carry.subject || '', sem: neisNum(carry.sem), area: carry.area || '', text: maskPersonal(text), hours: get('hours').replace(/^[·ㆍ.\-]$/, ''),
-      hope, date: get('date'), place: get('place'), award: get('award'), level: get('level'), org: get('org'), days: get('days'), hasHope: !!hope || /진로/.test(carry.area || '') };
+      hope, date: get('date'), place: get('place'), award: get('award'), level: get('level'), org: get('org'), days: get('days'), hasHope: !!hope || /진로/.test(carry.area || ''),
+      endSp: !!text && /\s$/.test(rawText) };
     recs.push(last);
   }
   return recs;
@@ -3408,7 +3430,7 @@ function hwpmlToRows(xmlText) {
       // 빈 문단으로 나뉜 곳은 NEIS가 기록을 나눈 자리(정규, 자율동아리 등)라 공백으로 잇고, 붙은 문단 사이만 줄바꿈으로 둔다
       let s = '', gap = false;
       for (const p of paras) { if (!p.trim()) { gap = true; continue; } s += s ? (gap ? ' ' : '\n') + p : p; gap = false; }
-      out[col] = s.trim();
+      out[col] = s;                                                  // 칸 끝 공백은 남긴다 (쪽 경계에서 원래 띄어쓰기를 알 수 있음)
     }
     rows.push([...out].map(x => x || ''));
   }
@@ -4145,7 +4167,8 @@ async function handlePrintFiles(files) {
       if (sig[0] === 0x50 && sig[1] === 0x4b && /\.xlsx?$/i.test(f.name)) {
         // NEIS에서 엑셀로 내려받은 보고서
         const sheets = await readXlsx(buf);
-        const recs = sheets.flatMap(sh => parseNeisRows(sh.rows.map(r => r.map(maskPersonal))));
+        // 원래 칸(raw)으로 읽어 쪽 경계에서 나뉜 글을 원래 띄어쓰기대로 잇는다
+        const recs = sheets.flatMap(sh => parseNeisRows(sh.raw.map(r => r.map(maskPersonal)), { exactJoin: true }));
         if (recs.length) addNeis(f, recs);
         else if (sheets[0] && sheets[0].rows.length) openAsTable(f.name, sheets[0].rows.map(r => r.map(maskPersonal)), sheets);
         continue;
@@ -4162,7 +4185,7 @@ async function handlePrintFiles(files) {
       }
       if (looksLikeHwpml(head)) {
         // NEIS에서 한글로 내려받은 보고서(한글 XML)
-        const recs = parseNeisRows(hwpmlToRows(decodeText(buf)).map(r => r.map(maskPersonal)));
+        const recs = parseNeisRows(hwpmlToRows(decodeText(buf)).map(r => r.map(maskPersonal)), { exactJoin: true });
         if (recs.length) addNeis(f, recs);
         else cantRead.push(`${f.name}: 한글 문서에서 학생 표를 찾지 못했어요. 엑셀(XLS)로 내려받아 넣어 주세요`);
         continue;
