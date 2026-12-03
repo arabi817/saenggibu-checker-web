@@ -879,6 +879,16 @@ ins.fx.del { display: inline-block; width: 3px; height: 1em; vertical-align: -0.
 /* 불러오기 */
 .drop { border: 1.5px dashed var(--line-strong); border-radius: var(--r-card); padding: var(--sp-6); text-align: center; color: var(--text-muted); display: grid; gap: var(--sp-2); justify-items: center; }
 .drop.over { background: var(--accent-weak); border-color: var(--accent); }
+.paste-more { margin-top: var(--sp-3); }
+.paste-more summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: 2.75rem; padding: 0 var(--sp-4); border-radius: var(--r-control); background: var(--fill-subtle); cursor: pointer; font-weight: var(--fw-semibold); color: var(--text-strong); }
+.paste-more summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) { .paste-more summary:hover { filter: brightness(0.96); } }
+.paste-more summary svg.i { color: var(--text-muted); transition: transform var(--dur-fast) var(--ease); }
+.paste-more[open] summary { margin-bottom: var(--sp-3); }
+.paste-more[open] summary svg.i { transform: rotate(180deg); }
+.paste-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+#imp-preview { scroll-margin-top: var(--sp-4); }
+@media (prefers-reduced-motion: reduce) { .paste-more summary svg.i { transition: none; } }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: var(--sp-3); }
 .roles { display: grid; gap: var(--sp-2); }
 .roles-scroll { overflow-x: auto; }
@@ -1063,6 +1073,46 @@ html:has(dialog[open]) { overflow: hidden; }
 .mk-auto { display: block; position: relative; margin: 4px 0; padding: 6px var(--sp-2) 6px; border: 1.5px dashed var(--info); border-radius: 6px; line-height: 1.55; }
 .mk-auto em { display: block; font-style: normal; font-size: var(--fs-caption); color: var(--info); font-weight: var(--fw-semibold); margin-top: 2px; }
 .g-fig .mock + .mock { margin-top: var(--sp-2); }
+
+/* NEIS 화면 조각 */
+.mock.nz .mock-body { background: var(--surface); gap: 6px; }
+.nz-title { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--text-strong); }
+.nz-title i { width: 3px; height: 0.9em; border-radius: 2px; background: #1f6fe5; }
+.nz-filter { background: var(--fill-subtle); border-radius: 6px; padding: 8px; display: grid; gap: 8px; }
+.nz-fields { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 2px; }
+.nz-field { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.nz-field em { font-style: normal; color: var(--critical); font-weight: var(--fw-semibold); }
+.nz-sel { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 3.4rem; height: 1.5rem; padding: 0 4px 0 6px; background: var(--field-bg); border: 1px solid var(--field-line); border-radius: 3px; color: var(--text-strong); }
+.nz-sel svg.i { width: 13px; height: 13px; color: var(--text-muted); }
+.nz-frow { display: flex; align-items: center; gap: 6px; }
+.nz-chk { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 3px; background: #2b3a55; color: #fff; }
+.nz-chk svg.i { width: 12px; height: 12px; stroke-width: 2.4; }
+.nz-btn { display: inline-flex; align-items: center; gap: 4px; height: 1.625rem; padding: 0 8px; border-radius: 4px; font-weight: var(--fw-semibold); white-space: nowrap; color: #fff; }
+.nz-btn svg.i { width: 14px; height: 14px; }
+.nz-btn.blue { background: #1f6fe5; }
+.nz-btn.green { background: #17844f; }
+.nz-btn.navy { background: #2b3a55; }
+.nz-btn.line { background: var(--surface); color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.nz-tool { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding-top: 2px; }
+.nz-tool > .hot, .nz-dl > .hot { margin-right: 10px; }
+.nz-total { color: var(--text-muted); }
+.nz-tbl { border-top: 1px solid var(--line-strong); }
+.nz-tr { display: grid; grid-template-columns: 3rem 3.4rem 2.4rem minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--line); min-height: 1.75rem; text-align: center; }
+.nz-tr > span { padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nz-th { background: var(--fill-subtle); color: var(--text-muted); font-weight: var(--fw-semibold); }
+.nz-tr .u { text-decoration: underline; color: var(--text-strong); }
+.nz-cell { margin: 3px 0; border: 1px solid var(--line-strong); border-radius: 3px; height: 1.25rem; display: flex; align-items: center; padding: 0 6px !important; }
+.nz-cell .ln { flex: 1; }
+.nz-dl { position: relative; display: inline-flex; }
+.nz-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 3; display: grid; gap: 8px; justify-items: center; padding: 10px 12px; background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 4px; box-shadow: var(--shadow-2); white-space: nowrap; }
+.nz-radios { display: flex; gap: 12px; }
+.nz-radios > span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-strong); }
+.nz-radios i { width: 0.95rem; height: 0.95rem; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); }
+.nz-radios .on i { border: 4px solid #2b3a55; }
+.nz-popb { display: flex; gap: 6px; }
+.nz-popb > .hot { margin-right: 10px; }
+.nz-popb .nz-btn { min-width: 3.75rem; justify-content: center; }
+.nz-under { opacity: 0.55; min-height: 6.5rem; }
 
 /* 눌러 보는 곳 */
 .hot { position: relative; display: inline-flex; border-radius: 8px; outline: 2px solid var(--accent); outline-offset: 2px; cursor: pointer; }
@@ -4341,14 +4391,15 @@ function renderImport() {
   const seg = `<div class="dt-seg" role="radiogroup" aria-label="불러오는 방식"><button role="radio" aria-checked="${I.mode === 'print'}" data-act="imp-mode" data-k="print">NEIS 파일</button><button role="radio" aria-checked="${I.mode === 'table'}" data-act="imp-mode" data-k="table">표 붙여넣기</button></div>`;
   let body = '';
   if (I.mode === 'print') {
-    body = `<div class="card"><div class="drop" id="dropzone">${IC.file}<div>NEIS 출력 화면의 저장 단추에서 <b>XLS</b>로 내려받은 파일을 여기에 끌어다 놓거나</div>
+    body = `<div class="card"><div class="drop" id="dropzone">${IC.file}<div>NEIS의 <b>[엑셀내려받기]</b>나 출력 화면의 [저장]에서 <b>XLS</b>로 받은 파일을 여기에 끌어다 놓거나</div>
         <label class="dt-btn dt-btn--brand-weak dt-btn--s" style="cursor:pointer">파일 고르기<input type="file" accept=".xlsx,.xls,.csv,.tsv,.hwp,.hml,.pdf,.txt" data-act="imp-file" hidden multiple></label>
         <div class="hint">엑셀(XLS)을 권해요. CSV, 한글(HWP)로 내려받은 파일과 글자를 복사할 수 있는 PDF도 읽어요. 여러 파일을 한 번에 골라도 돼요.</div></div>
       ${I.noText && I.noText.length ? noTextHtml(I.noText) : ''}
       ${(I.cantRead || []).map(m => `<div class="note warn" role="alert" style="margin-top:var(--sp-3)">${IC.alert}<div style="flex:1">${escHtml(m)}</div></div>`).join('')}
-      <label class="field" style="margin-top:var(--sp-4)"><span>또는 출력 화면의 글을 복사해 붙여 넣기</span><textarea rows="8" data-act="imp-text" placeholder="NEIS 생기부 출력 화면에서 전체 선택해 복사한 글">${escHtml(I.text)}</textarea></label>
-      <div class="row end" style="margin-top:var(--sp-3)"><button class="dt-btn dt-btn--weak" data-act="imp-read" ${I.text.trim() ? '' : 'disabled'}>붙여 넣은 글 읽어 보기</button></div></div>
-      <div class="note" style="margin-top:var(--sp-3)">${IC.info}<div>사진이나 스캔한 PDF는 글자를 읽을 수 없어요. 윈도우 11 캡처 도구로 화면을 캡처한 뒤 텍스트 작업 단추로 글자를 복사해 붙여 넣어 주세요. 이렇게 옮긴 글은 띄어쓰기와 문장부호가 틀릴 수 있으니 결과를 한 번 더 살펴봐요.</div></div>`;
+      <details class="paste-more" ${I.pasteOpen || I.text.trim() || (I.noText && I.noText.length) ? 'open' : ''}><summary>파일 대신 화면의 글을 복사해 붙여 넣기${IC.down}</summary>
+        <label class="field"><span class="sr-only">출력 화면의 글</span><textarea rows="5" data-act="imp-text" placeholder="NEIS 생기부 출력 화면에서 전체 선택해 복사한 글">${escHtml(I.text)}</textarea></label>
+        <div class="row end" style="margin-top:var(--sp-3)"><button class="dt-btn dt-btn--weak" data-act="imp-read" ${I.text.trim() ? '' : 'disabled'}>붙여 넣은 글 읽어 보기</button></div>
+        <div class="note" style="margin-top:var(--sp-3)">${IC.info}<div>사진이나 스캔한 PDF는 글자를 읽을 수 없어요. 윈도우 11 캡처 도구로 화면을 캡처한 뒤 텍스트 작업 단추로 글자를 복사해 붙여 넣어 주세요. 이렇게 옮긴 글은 띄어쓰기와 문장부호가 틀릴 수 있으니 결과를 한 번 더 살펴봐요.</div></div></details></div>`;
   } else {
     const T = I.table;
     const opts = (arr, v) => arr.map(([k, l]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${l}</option>`).join('');
@@ -4367,6 +4418,8 @@ function renderImport() {
   const busy = I.busy ? `<div class="note" style="margin-top:var(--sp-3)" role="status">${IC.info}<div>${escHtml(I.busy)}</div></div>` : '';
   pane.innerHTML = `<div class="page"><h1>생기부 불러오기</h1><p class="page-desc">자료는 이 컴퓨터의 브라우저에만 저장돼요. 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.</p>
     ${seg}<div style="margin-top:var(--sp-4)">${body}</div>${busy}${pv}${importedHtml()}</div>`;
+  const pm = $('#tab-import details.paste-more');
+  if (pm) pm.addEventListener('toggle', () => { I.pasteOpen = pm.open; });
   const dz = $('#dropzone');
   if (dz) {
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
@@ -4390,7 +4443,7 @@ function previewHtml(P) {
   const missing = P.students.filter(s => !s.h || !isH(s.h));
   const exist = P.students.filter(s => s.h && App.state.students[s.h]).length;
   const list = P.students.slice(0, 200).map((s, i) => `<li><span class="num">${s.h && isH(s.h) ? s.h : `<input data-act="pv-h" data-i="${i}" placeholder="학번" aria-label="${i + 1}번째 학생 학번">`}</span><span>${escHtml(s.name || '')}</span><span class="muted">${ITEM_KEYS.filter(k => s[k] !== undefined).map(k => itemShort(k, +String(s.h || '0')[0])).join(', ') || '읽은 항목 없음'}</span><span class="${s._warn ? 'bad' : 'muted'}">${escHtml(s._warn || '')}</span></li>`).join('');
-  return `<div class="group-title">읽은 결과</div><div class="card">
+  return `<div class="group-title" id="imp-preview">읽은 결과</div><div class="card">
     <p>학생 ${P.students.length}명을 읽었어요. ${Object.entries(items).map(([k, n]) => `${itemShort(k)} ${n}`).join(', ')}</p>
     ${P.masked ? `<p class="hint">주민등록번호나 전화번호 ${P.masked}곳을 가렸어요.</p>` : ''}${P.dropped ? `<p class="hint">주소가 적힌 줄 ${P.dropped}개는 읽지 않았어요.</p>` : ''}
     ${(P.notes || []).slice(0, 5).map(n => `<p class="hint">${escHtml(n)}</p>`).join('')}
@@ -4498,7 +4551,14 @@ async function handlePrintFiles(files) {
     students = mergeStudentLists([...neisLists, students]);
     I.preview = { students, notes, dropped: (I.preview && I.preview.dropped) || 0, masked: 0 };
   }
-  render();
+  render(); showPreview();
+}
+/* 읽은 결과가 화면 아래에 가려지지 않게 그 자리로 옮겨 보여 준다 */
+function showPreview() {
+  const el = App.ui.tab === 'import' && App.imp.preview && $('#imp-preview');
+  if (!el) return;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }));
 }
 /* 모르는 모양의 표: 표 붙여넣기로 열어 열의 뜻을 고르게 한다 */
 function openAsTable(name, rows, sheets) {
@@ -4511,7 +4571,7 @@ function readPrintText(text, pages) {
   const masked = (String(text).match(/(?<!\d)\d{6}\s*-\s*[1-8*＊]\s*[\d*＊]{6}(?!\d)/g) || []).length;
   const r = parseRecordText(text, { year });
   App.imp.preview = { students: r.students, notes: r.notes.concat(pages ? [`PDF ${pages}쪽을 읽었어요.`] : []), dropped: r.dropped, masked };
-  render();
+  render(); showPreview();
 }
 function commitImport(list) {
   const S = App.state;
@@ -4919,7 +4979,7 @@ function tableBuild() {
   if (!T.roles.includes('h') && T.roles.includes('num') && (!T.g && !T.roles.includes('grade') || !T.c && !T.roles.includes('cls'))) { toast('학번 열이 없으면 학년과 반을 골라 주세요'); return; }
   const r = buildFromTable(T.rows, T.roles, T.header, { item: T.item, grade: +T.g || null, cls: +T.c || null, subject: T.subject.trim(), year: +App.state.rules.basics.year || 2026 });
   App.imp.preview = { students: r.students, notes: r.notes };
-  render();
+  render(); showPreview();
 }
 async function delClass(g, c) {
   const hs = (App.agg.get(g + '-' + c) || { hs: [] }).hs;
@@ -5016,6 +5076,8 @@ IC.help = svg('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.
 IC.lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
 IC.tick = svg('<path d="m5 12 5 5 9-10"/>');
 IC.save = svg('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>');
+IC.search = svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>');
+IC.sheet = svg('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M4 15h16M10 5v14"/>');
 IC.print = svg('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>');
 
 TABS.unshift({ k: 'home', label: '처음 화면', ic: IC.home });
@@ -5032,6 +5094,17 @@ const mk = {
   btn: (t, cls) => `<span class="mk-btn ${cls || ''}">${t}</span>`,
   lines: (n) => [...Array(n)].map((_, i) => `<i class="ln${i === n - 1 ? ' s' : ''}"></i>`).join(''),
 };
+/* NEIS 화면 조각: 과목별세부능력및특기사항 화면을 본뜬 것 (가상 이름만) */
+const nz = {
+  title: '<div class="nz-title"><i></i>과목별세부능력및특기사항</div>',
+  field: (k, v) => `<span class="nz-field"><em>*${k}</em><span class="nz-sel">${v}${IC.down}</span></span>`,
+  btn: (t, c) => `<span class="nz-btn ${c || ''}">${t}</span>`,
+  // 단추 줄. pop이면 엑셀내려받기에 번호를 달고 아래에 형식 고르는 작은 창을 연다
+  tool: (pop) => `<div class="nz-tool"><span class="nz-total">Total 31</span><span class="spacer"></span>${pop
+    ? `<span class="nz-dl">${mk.hot(1, nz.btn(IC.sheet + '엑셀내려받기', 'green'))}<span class="nz-pop"><span class="nz-radios"><span class="on"><i></i>엑셀</span><span><i></i>한셀</span><span><i></i>CSV</span></span><span class="nz-popb">${mk.hot(2, nz.btn('확인', 'navy'))}${nz.btn('취소', 'line')}</span></span></span>`
+    : nz.btn(IC.sheet + '엑셀내려받기', 'green')}${nz.btn(IC.sheet + '엑셀업로드', 'green')}${nz.btn('저장', 'blue')}${nz.btn('삭제', 'navy')}${nz.btn('출력', 'blue')}</div>`,
+  table: () => `<div class="nz-tbl"><div class="nz-tr nz-th"><span>반/번호</span><span>성명</span><span>구분</span><span>세부능력 및 특기사항</span></div>${[['1/1', '홍길동'], ['1/2', '김철수'], ['1/3', '이영희']].map(([n, m]) => `<div class="nz-tr"><span>${n}</span><span class="u">${m}</span><span>일반</span><span class="nz-cell">${mk.lines(1)}</span></div>`).join('')}</div>`,
+};
 const mkRows = (rows) => `<div class="mk-list">${rows.map(r => `<div class="mk-li">${r.map((c, i) => `<span class="c${i}">${c}</span>`).join('')}</div>`).join('')}</div>`;
 const mkSheet = (title) => `<div class="mk-paper"><div class="mk-ptitle">${title}</div>${mkRows([
   ['<b>번호</b>', '<b>성명</b>', '<b>세부능력 및 특기사항</b>'],
@@ -5042,34 +5115,37 @@ const mkSheet = (title) => `<div class="mk-paper"><div class="mk-ptitle">${title
 const HOME_GUIDE = {
   start: {
     title: '처음 쓰는 법',
-    desc: 'NEIS에서 파일을 내려받아 이 앱에 넣고, 지적을 확인해 담임 선생님께 알리기까지 6단계예요.',
+    desc: 'NEIS 생활기록부에서 파일을 내려받아 이 앱에 넣고, 지적을 확인해 담임 선생님께 알리기까지 6단계예요.',
     after: { to: 'guide-notes', label: '알아 둘 점 보기' },
     steps: [
       {
-        short: 'NEIS 출력', title: 'NEIS에서 반별 보고서 출력하기',
-        alt: 'NEIS 보고서 화면 그림. 학년과 반을 고르는 칸 옆에 조회와 출력 단추가 있어요.',
-        fig: () => mk.win('NEIS 보고서 조회 화면', `<div class="mk-row">${mk.sel('3학년')}${mk.sel('1반')}<span class="spacer"></span>${mk.hot(1, mk.btn('조회'))}${mk.hot(2, mk.btn('출력', 'pri'))}</div>
-          <div class="mk-title">반별 세부능력 및 특기사항</div>${mkRows([['<b>번호</b>', '<b>성명</b>', '<b>과목</b>', '<b>특기사항</b>'], ['1', '홍길동', '과학', mk.lines(1)], ['2', '김철수', '과학', mk.lines(1)], ['3', '이영희', '과학', mk.lines(1)]])}`, 'neis'),
-        body: `<p>NEIS에서 점검할 보고서를 반 단위로 조회한 뒤 출력 화면을 열어요.</p>
-          <ol class="g-list"><li>학년과 반을 고르고 [조회]를 눌러요.</li><li>[출력]을 눌러 출력 화면을 열어요.</li></ol>
-          <div class="note">${IC.info}<div>읽을 수 있는 보고서: <b>반별 세부능력 및 특기사항</b>, <b>반별 창의적 체험활동</b>, 과목세특 내려받기(CSV)</div></div>`,
+        short: 'NEIS 조회', title: 'NEIS 생활기록부에서 세특 조회하기',
+        alt: 'NEIS 과목별세부능력및특기사항 화면 그림. 학년도, 학기, 학년, 과목, 강의실을 고르는 칸과 조회 단추가 있어요.',
+        fig: () => mk.win('NEIS 생활기록부', `${nz.title}
+          <div class="nz-filter">${mk.hot(1, `<div class="nz-fields">${nz.field('학년도', '2026')}${nz.field('학기', '2학기')}${nz.field('학년', '2')}${nz.field('과목', '과학')}${nz.field('강의실', '1')}</div>`, true)}
+            <div class="nz-frow"><span class="nz-chk">${IC.tick}</span>영재 미표시<span class="spacer"></span>${mk.hot(2, nz.btn(IC.search + '조회', 'blue'))}</div></div>
+          ${nz.tool()}${nz.table()}`, 'neis nz'),
+        body: `<p>NEIS 생활기록부의 <b>과목별세부능력및특기사항</b> 화면을 열어요.</p>
+          <ol class="g-list"><li>학년도, 학기, 학년, 과목, 강의실을 골라요.</li><li>[조회]를 눌러 학생 목록을 불러와요.</li></ol>`,
       },
       {
-        short: 'XLS 저장', title: '저장 단추에서 XLS로 내려받기',
-        alt: 'NEIS 출력 화면 그림. 위쪽 저장 단추를 누르면 저장 형식 목록이 열리고 그중 XLS를 골라요.',
-        fig: () => mk.win('NEIS 출력 화면', `<div class="mk-row mk-tool"><span class="mk-ic">${IC.print}인쇄</span>${mk.hot(1, `<span class="mk-ic">${IC.save}저장</span>`)}<span class="spacer"></span><span class="muted">1 / 3쪽</span></div>
-          <div class="mk-split">${mkSheet('3학년 1반')}<div class="mk-menu"><div class="mk-mh">저장 형식</div><div class="mk-mi">PDF <span class="no">안 읽힘</span></div><div class="mk-mi">HWP</div>${mk.hot(2, `<div class="mk-mi on">XLS${IC.tick}</div>`, true)}<div class="mk-mi">DOC <span class="no">안 읽힘</span></div></div></div>`, 'neis'),
-        body: `<ol class="g-list"><li>출력 화면 위쪽의 [저장]을 눌러요.</li><li>파일 형식에서 <b>XLS</b>를 골라 내려받아요.</li></ol>
-          <div class="note warn">${IC.alert}<div>PDF는 글자가 그림으로 저장돼 읽을 수 없어요. 워드(DOC)도 읽을 수 없어요. 한글(HWP)은 읽을 수 있어요.</div></div>`,
+        short: '엑셀 내려받기', title: '[엑셀내려받기]로 파일 받기',
+        alt: 'NEIS 화면의 엑셀내려받기 단추를 누르면 엑셀, 한셀, CSV 중에서 고르는 작은 창이 열리고, 엑셀을 고른 채 확인을 눌러요.',
+        fig: () => mk.win('NEIS 생활기록부', `${nz.title}
+          ${nz.tool(true)}<div class="nz-under">${nz.table()}</div>
+          <div class="mk-row"><span class="mk-file">${IC.save}2026_2학기_과학_2학년_1강의실_과목세특.xlsx</span></div>`, 'neis nz'),
+        body: `<ol class="g-list"><li>[엑셀내려받기]를 눌러요.</li><li><b>엑셀</b>이 골라진 그대로 [확인]을 눌러요. 조회한 강의실 학생들의 세특이 엑셀 파일로 내려받아져요.</li></ol>
+          <p>강의실을 바꿔 가며 [조회], [엑셀내려받기]를 되풀이하면 강의실마다 파일이 하나씩 생겨요. CSV로 받아도 읽을 수 있고, 한셀은 읽을 수 없어요.</p>
+          <div class="note">${IC.info}<div>창의적 체험활동이나 반 전체 과목은 [출력]으로 연 출력 화면의 [저장]에서 XLS로 받아 넣어요. PDF는 글자가 그림으로 저장돼 읽을 수 없어요.</div></div>`,
       },
       {
         short: '불러오기', title: '[불러오기]에 파일 넣기',
         alt: '이 앱의 불러오기 화면 그림. 점선 칸에 파일을 끌어다 놓고, 미리 보기 아래 넣고 검사하기 단추를 눌러요.',
         fig: () => mk.win('생기부 점검 도우미', `<div class="mk-tabs"><span>처음 화면</span><span>점검</span>${mk.hot(1, '<span class="on">불러오기</span>')}<span>기준 자료</span><span>수정 요청서</span></div>
           ${mk.hot(2, `<div class="mk-drop">${IC.file}<div>파일을 여기에 끌어다 놓거나</div>${mk.btn('파일 고르기', 'weak')}</div>`, true)}
-          <div class="mk-row"><span class="mk-file">${IC.file}3학년 1반 세특.xlsx</span><span class="mk-file">${IC.file}3학년 1반 창체.xlsx</span><span class="spacer"></span>${mk.hot(3, mk.btn('학생 25명 자료 넣고 검사하기', 'pri'))}</div>`),
+          <div class="mk-row"><span class="mk-file">${IC.file}…1강의실_과목세특.xlsx</span><span class="mk-file">${IC.file}…2강의실_과목세특.xlsx</span><span class="spacer"></span>${mk.hot(3, mk.btn('학생 25명 자료 넣고 검사하기', 'pri'))}</div>`),
         body: `<ol class="g-list"><li>이 앱의 [불러오기]를 열어요.</li><li>내려받은 파일을 점선 칸에 끌어다 놓거나 [파일 고르기]로 골라요.</li><li>미리 보기를 확인하고 [학생 ○명 자료 넣고 검사하기]를 눌러요.</li></ol>
-          <p>여러 반, 여러 보고서를 한 번에 넣어도 돼요. 고친 뒤 같은 반을 다시 넣으면 다시 검사해서 해결된 지적 수를 알려 줘요.</p>`,
+          <p>여러 강의실, 여러 파일을 한 번에 넣어도 돼요. 고친 뒤 같은 반을 다시 넣으면 다시 검사해서 해결된 지적 수를 알려 줘요.</p>`,
       },
       {
         short: '점검', title: '[점검]에서 지적 살펴보기',
@@ -5117,7 +5193,7 @@ const HOME_GUIDE = {
         fig: () => `${mk.win('NEIS 출력 화면', `<div class="mk-paper"><div class="mk-cell">…수레의 속력을 바꾸며 물체의 운동 에너지</div></div><div class="mk-break"><span>여기서 쪽이 넘어감</span></div><div class="mk-paper"><div class="mk-cell">를 측정하는 실험을 설계함.</div></div>`, 'neis')}
           ${mk.win('점검 결과', `<div class="mk-box">…물체의 운동 에너지 <mark class="hl-warn">를</mark> 측정하는 실험을…</div><div class="mk-why"><span class="sev-warn">경고</span><span>앞말에 붙여 써야 할 글자가 떨어져 있어요</span></div>`)}`,
         body: `<p>NEIS는 쪽이 넘어가면 한 칸의 글을 두 줄로 나눠 찍어요. 그 경계에서 낱말이 갈라져 '에너지 를'처럼 띄어 쓴 것으로 보일 수 있어요.</p>
-          <p>엑셀, 한글 파일은 앱이 원래대로 이어 붙이지만, 캡처해서 옮긴 글이나 처음 보는 모양의 보고서에서는 이런 지적이 남을 수 있어요.</p>
+          <p>엑셀, 한글 파일은 앱이 원래대로 이어 붙이지만, 캡처해서 옮긴 글이나 처음 보는 모양의 파일에서는 이런 지적이 남을 수 있어요. [엑셀내려받기]로 받은 파일은 학생마다 한 칸이라 이런 일이 없어요.</p>
           <div class="note">${IC.info}<div>NEIS 입력 화면에서 붙어 있으면 지적을 무시해요.</div></div>`,
       },
       {
@@ -5193,7 +5269,7 @@ const FAQ = [
   ['학생 자료는 어디에 저장되나요?', '이 컴퓨터의 이 브라우저 안에만 저장돼요. 인터넷으로 보내지 않고, 다른 컴퓨터나 다른 브라우저에서는 보이지 않아요. 불러올 때 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.'],
   ['다른 컴퓨터에서 이어서 하려면요?', '오른쪽 위 [백업]에서 백업 파일을 내려받고, 다른 컴퓨터에서 [백업 파일 불러오기]로 열어요. 백업 파일에는 학생 정보가 들어 있으니 안전한 곳에 보관해요.'],
   ['다 쓴 자료는 어떻게 지우나요?', '한 반씩 지울 때는 [불러오기] 아래 목록의 [이 반 자료 지우기], 모두 지울 때는 [백업]의 [이 브라우저의 모든 자료 지우기]를 눌러요. 지운 자료는 되돌릴 수 없어요.'],
-  ['PDF를 넣었더니 읽을 수 없다고 나와요.', 'NEIS에서 내려받은 PDF는 글자가 그림으로 저장돼 있어요. 출력 화면의 [저장]에서 XLS로 다시 내려받아 넣어 주세요.'],
+  ['PDF를 넣었더니 읽을 수 없다고 나와요.', 'NEIS에서 내려받은 PDF는 글자가 그림으로 저장돼 있어요. [엑셀내려받기]로 받거나, 출력 화면의 [저장]에서 XLS로 받아 넣어 주세요.'],
   ['금지어나 글자수 기준을 바꾸고 싶어요.', '[규칙 설정]에서 바꿀 수 있어요. 바꾸면 바로 다시 검사하고, 이 브라우저에 저장돼요.'],
   ['다른 선생님도 같이 써도 되나요?', '이 앱 주소를 알려 주면 돼요. 자료는 각자 브라우저에만 저장돼서 서로 섞이지 않아요.'],
   ['새로 고친 기능이 보이지 않아요.', 'Ctrl+F5로 새로 고침해요. 불러온 학생 자료는 지워지지 않아요.'],
@@ -5221,7 +5297,7 @@ function renderHome() {
   $('#tab-home').innerHTML = `<div class="page home">
     <section class="card hero">
       <h1>생기부 점검 도우미</h1>
-      <p class="lead">NEIS에서 내려받은 생기부 파일을 넣으면 고칠 곳을 학생별로 찾아 주고, 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
+      <p class="lead">NEIS 생활기록부에서 내려받은 파일을 넣으면 고칠 곳을 학생별로 찾아 주고, 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
       <ul class="hero-feats" aria-label="찾아 주는 것">${feats.map(f => `<li>${IC.tick}${f}</li>`).join('')}</ul>
       ${stat}
       <div class="row hero-acts">${acts}</div>
