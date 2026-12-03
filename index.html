@@ -1647,7 +1647,7 @@ const RULE_LABELS = {
   'beh-short': '행특 분량 적음', 'beh-auto-sim': '행특과 자율자치 비슷함', 'nuga': '누가기록 있음',
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
-  'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
+  'past': '과거형 표현(하였음, 하였으며)', 'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
   'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤', 'spacing-compound': '띄어쓰기: 한 낱말(끌어당기다, 밀어내다)', 'spacing-josa': '띄어쓰기: 떨어진 조사, 낱말 조각(서 로)',
 };
 function ruleLabel(rule) {
@@ -2734,6 +2734,9 @@ function checkStudent(st, ctx) {
 
   /* 공백, 문장부호, 띄어쓰기, 오탈자 (항목별 지적과 겹치는 곳은 건너뜀) */
   for (const f of fields) checkTypos(st, f, ctx);
+
+  /* 과거형 표현 (하였으며 → 하며). 위 지적과 겹치는 곳은 건너뜀 */
+  for (const f of fields) checkPast(st, f, ctx);
 }
 
 function checkAttendance(st, field, ctx) {
@@ -2972,8 +2975,123 @@ const COMPOUND_SPLIT = [
 const COMPOUND_RE = new RegExp(`(?<![가-힣])(?:${COMPOUND_SPLIT.map(([a, b]) => `${a} (?=${b})`).join('|')})`, 'g');
 
 /* =====================================================================
+   과거형 표현 (표현하였으며 → 표현하며, 참여하였음 → 참여함)
+   받침이 ㅆ인 글자(했, 였, 었, 았, 됐 등)를 찾는다. '있', '겠'은 과거가 아니다.
+   현재형으로 틀림없이 바꿀 수 있는 모양만 고친 글을 만들고, 나머지는 지적만 한다
+   ===================================================================== */
+// 맞서는 끝말(했으나, 했지만, 했는데)은 '처음에는 망설였지만'처럼 과거가 뜻에 필요할 때가 많아 지적만 하고 고치지 않는다
+const PAST_ENDINGS = ['으므로', '으면서', '으면', '으며', '으니', '음', '고', '던', '기'];
+const PAST_QUOTES = /『[^』]*』|「[^」]*」|《[^》]*》|〈[^〉]*〉|<[^>\n]*>|"[^"\n]*"|“[^”\n]*”|'[^'\n]*'|‘[^’\n]*’/g;
+const PAST_MAP = { '썼': '쓰', '섰': '서', '컸': '크', '떴': '뜨', '껐': '끄', '텄': '트', '갔': '가', '났': '나', '샀': '사', '잤': '자', '찼': '차', '탔': '타', '랐': '라' };
+function hSyl(cho, jung, jong) { return String.fromCharCode(0xAC00 + (cho * 21 + jung) * 28 + jong); }
+function hParts(ch) { const x = ch.charCodeAt(0) - 0xAC00; return [Math.floor(x / 588), Math.floor((x % 588) / 28), x % 28]; }
+function withFinal(ch, jong) { const [a, b] = hParts(ch); return hSyl(a, b, jong); }
+/* 과거형 글자 t[i]의 현재형 줄기: { s: 바꿀 곳 시작, stem, type }
+   type v 동사, cop '이다'나 ㅣ 줄기, adj 형용사일 수 있음,
+   b ㅂ 불규칙일 수 있음(음, 으-, 던만), c 받침 줄기, d ㄷ 불규칙(듣다), l ㄹ 줄기(만들다) */
+function pastStem(t, i) {
+  const c = t[i], p = t[i - 1] || '', pp = t[i - 2] || '';
+  const hp = isHangulChar(p);
+  if (c === '했') return { s: i, stem: '하', type: 'v' };
+  if (c === '였' && p === '하') return { s: i - 1, stem: '하', type: 'v' };
+  if (c === '됐') return { s: i, stem: '되', type: 'v' };
+  if (c === '었' && p === '되') return { s: i - 1, stem: '되', type: 'v' };
+  if (c === '였') return { s: i, stem: '이', type: 'cop' };                         // 보였, 기울였, 리더였
+  if (c === '었' || c === '았') {
+    if (!hp) return null;
+    const fp = finalOf(p);
+    if (fp === 0) {
+      if (c === '았' || '지그부저나'.includes(p)) return null;                       // ㅅ 불규칙일 수 있음 (지었 ← 짓다)
+      return { s: i - 1, stem: p, type: p === '이' ? 'cop' : 'v' };                  // 갖추었, 회장이었
+    }
+    if (fp === 8) {                                                                // ㄹ 받침: ㄹ 줄기(만들다) 또는 ㄷ 불규칙(듣다)
+      if ('물걸'.includes(p)) return null;                                          // 묻다/물다, 걷다/걸다
+      // '들었'은 낱말 첫머리일 때만 듣다 (만들었, 예를 들었은 ㄹ 줄기)
+      const yeReul = /(?:예를|손을)\s*$/.test(t.slice(Math.max(0, i - 6), i - 1));
+      const deut = p === '들' && (!isHangulChar(pp) || pp === '아') && !yeReul;
+      if (deut || (p === '실' && !isHangulChar(pp)) || (p === '달' && pp === '깨')) return { s: i - 1, stem: p, type: 'd' };
+      return { s: i - 1, stem: p, type: 'l' };
+    }
+    if (fp === 20) return p === '있' ? { s: i - 1, stem: p, type: 'c' } : null;     // 있었 (했었은 지적만)
+    return { s: i - 1, stem: p, type: 'c' };                                       // 읽었, 찾았, 좋았, 없었
+  }
+  const [cho, jung] = hParts(c);
+  if (jung === 6) {                                                                // ㅕ: 가졌, 밝혔, 시켰, 그렸
+    if ('셨폈'.includes(c)) return null;
+    return { s: i, stem: hSyl(cho, 20, 0), type: c === '렸' && p === '어' ? 'adj' : 'v' };
+  }
+  if (jung === 14) return { s: i, stem: hSyl(cho, 13, 0), type: c === '웠' ? 'b' : 'v' };   // ㅝ: 배웠, 이뤘 (어려웠은 ㅂ 불규칙)
+  if (c === '봤') return { s: i, stem: '보', type: 'v' };
+  if (c === '왔') return p === '도' ? { s: i, stem: '우', type: 'b' } : { s: i, stem: '오', type: 'v' };   // 도왔 ← 돕다
+  if ('냈앴뺐맸쟀셌'.includes(c)) return { s: i, stem: hSyl(cho, jung, 0), type: 'v' };
+  if ((c === '렀' || c === '랐') && hp && finalOf(p) === 8 && !(c === '랐' && p === '놀')) return { s: i - 1, stem: withFinal(p, 0) + '르', type: 'adj' };   // 르 불규칙: 불렀, 골랐, 달랐
+  if (c === '갔' && (p === '담' || p === '잠')) return { s: i, stem: '그', type: 'v' };   // 담그다, 잠그다
+  if (PAST_MAP[c]) return { s: i, stem: PAST_MAP[c], type: c === '컸' ? 'adj' : 'v' };
+  return null;
+}
+/* 줄기 + 끝말을 현재형으로: 하+음 → 함, 하+으며 → 하며, 하+던 → 한. 틀릴 수 있으면 null */
+function pastPresent(x, end) {
+  const { stem, type } = x; const L = stem[stem.length - 1], head = stem.slice(0, -1);
+  const r = end[0] === '으' ? end.slice(1) : end;
+  if (type === 'l') {
+    if (end === '음') return head + withFinal(L, 10);                               // 만듦, 이끎
+    if (end === '던') return head + withFinal(L, 4);                                // 만든
+    if (end === '으니') return head + withFinal(L, 0) + r;                         // 만드니
+    if (end[0] === '으') return stem + r;                                          // 만들며, 만들므로
+    return stem + end;                                                             // 만들고, 만들기
+  }
+  if (type === 'd') {
+    if (end === '음' || end[0] === '으') return stem + end;                         // 들음, 들으며
+    if (end === '던') return stem + '은';                                           // 들은
+    return head + withFinal(L, 7) + end;                                           // 듣고, 듣기
+  }
+  if (finalOf(L) > 0) {                                                            // 받침 줄기: 읽, 찾, 좋, 있, 없
+    const iss = L === '있' || L === '없';
+    if (end === '음' || end[0] === '으') return stem + end;                         // 읽음, 읽으며
+    if (end === '던') return stem + (iss ? '던' : '은');                             // 읽은, 있던
+    return stem + end;
+  }
+  if (end === '음') return head + withFinal(L, 16);                                 // 함, 됨, 보임, 배움
+  if (end === '던') return head + withFinal(L, 4);                                  // 한, 된, 보인
+  if (end[0] === '으') return stem + r;                                            // 하며, 되며
+  return type === 'b' ? null : stem + end;                                         // 하고, 하기
+}
+function checkPast(st, field, ctx) {
+  const t = field.text || '';
+  if (!t || !(field.kind === 'narr' || field.kind === 'vol')) return;
+  // 따옴표, 책 이름 괄호 안은 인용이라 보지 않는다
+  const quoted = []; PAST_QUOTES.lastIndex = 0; let m;
+  while ((m = PAST_QUOTES.exec(t))) quoted.push([m.index, m.index + m[0].length]);
+  const isPast = (ch) => isHangulChar(ch) && finalOf(ch) === 20 && ch !== '있' && ch !== '겠';
+  const hits = [];
+  for (let i = 0; i < t.length; i++) {
+    if (!isPast(t[i]) || !isHangulChar(t[i + 1]) || isPast(t[i + 1])) continue;   // 뒤에 끝말이 붙어야 과거형. 했었은 뒤 글자에서 잡음
+    if (quoted.some(([a, b]) => a <= i && i < b)) continue;
+    // 꾸미는 자리의 과거형은 뜻에 필요해 그대로 둔다: 가열했을 때, 분해되었는지, 응용되었다는 점, 모였다가 ('~했다.' 끝말은 종결 검사가 잡음)
+    if (/^(?:을|는지|다)/.test(t.slice(i + 1, i + 3))) continue;
+    const x = pastStem(t, i);
+    const end = x && PAST_ENDINGS.find(e => t.startsWith(e, i + 1));
+    const rep = end ? pastPresent(x, end) : null;
+    // 낱말 첫머리부터 표시하고 고친다 (참여하였으며 → 참여하며)
+    const s0 = x ? x.s : i; let ws = s0; while (ws > 0 && isHangulChar(t[ws - 1])) ws--;
+    if (rep) hits.push([ws, i + 1 + end.length, t.slice(ws, s0) + rep]);
+    else { let we = i + 1; while (we < t.length && isHangulChar(t[we])) we++; hits.push([ws, we, null]); }
+  }
+  const kept = [];
+  for (const h of hits) if (!(kept.length && h[0] < kept[kept.length - 1][1]) && !ctx.overlaps(st, field, h[0], h[1])) kept.push(h);
+  if (!kept.length) return;
+  const fx = kept.filter(h => h[2]);
+  const eg = fx.slice(0, 3).map(h => `${t.slice(h[0], h[1])} → ${h[2]}`).join(', ') + (fx.length > 3 ? ' 등' : '');
+  ctx.add(st, field, {
+    sev: 'warn', rule: 'past', reason: `과거형 표현 ${kept.length}곳 (표현하였으며 → 표현하며처럼 현재형으로)`,
+    suggest: eg || '현재형으로 바꿀 수 있는지 확인', ranges: kept.map(h => [h[0], h[1]]), match: kept.map(h => t.slice(h[0], h[1])).join('|').slice(0, 40),
+    fixes: fx.map(h => ({ s: h[0], e: h[1], rep: h[2] })),
+  });
+}
+
+/* =====================================================================
    자동으로 고친 글: 기계적으로 고칠 수 있는 지적만 고친다
-   (공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 맞춤법 목록, 특수문자, 줄바꿈)
+   (공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 맞춤법 목록, 특수문자, 줄바꿈, 과거형)
    ===================================================================== */
 function fixesOf(f, text) {
   if (f.fixes) return f.fixes;
@@ -4356,7 +4474,7 @@ function fixBoxHtml(h, fld, fs) {
   return `<details class="fixbox"><summary>자동으로 고친 글 보기 (${r.count}곳)</summary>
     <div class="ftext">${out}</div>
     <div class="row" style="margin-top:var(--sp-2)"><span class="hint">${lim}</span><span class="spacer"></span><button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="copy-fix" data-h="${h}" data-fid="${escHtml(fld.fid)}">고친 글 복사하기</button></div>
-    <p class="hint">공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 자주 틀리는 표현, 특수문자만 고쳤어요. 나머지 지적은 직접 고쳐 주세요.</p></details>`;
+    <p class="hint">공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 자주 틀리는 표현, 특수문자, 과거형만 고쳤어요. 나머지 지적은 직접 고쳐 주세요.</p></details>`;
 }
 /* 검사 종류 고르기 */
 function ruleCounts() {
