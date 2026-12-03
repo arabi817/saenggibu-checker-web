@@ -1093,6 +1093,29 @@ const STATUS_LABEL = Object.fromEntries(STATUS.map(s => [s.key, s.label]));
 const SEV_LABEL = { error: '오류', warn: '경고', manual: '수동 확인' };
 
 /* ---------- 기본값 ---------- */
+/* 자주 틀리는 표현 2차 (2026-12-03). '틀린>맞는' 쌍, 셋째 칸은 예외 낱말(악기 '모듬북'처럼 맞는 이름). 이미 규칙을 저장한 브라우저에도 mergeRules가 이 묶음(v: 2)만 덧붙인다 */
+const SPELLING_V2 = [
+  // 외래어 표기
+  '리더쉽>리더십, 멤버쉽>멤버십, 파트너쉽>파트너십, 스포츠맨쉽>스포츠맨십, 팔로워쉽>팔로워십, 컨텐츠>콘텐츠, 메세지>메시지, 프리젠테이션>프레젠테이션, 레크레이션>레크리에이션, 워크샵>워크숍, 레포트>리포트, 리플렛>리플릿, 팜플렛>팸플릿, 스케쥴>스케줄, 심볼>심벌, 타겟>타깃, 네비게이션>내비게이션, 데이타>데이터, 디지탈>디지털, 비지니스>비즈니스, 마켓팅>마케팅, 셋팅>세팅, 아이디아>아이디어, 시물레이션>시뮬레이션, 로보트>로봇, 플랭카드>플래카드, 앙케이트>앙케트, 런닝>러닝, 쥬스>주스',
+  // 실험 도구, 단위
+  '스포이드>스포이트, 비이커>비커, 알콜>알코올, 도르레>도르래, 지레대>지렛대, 알미늄>알루미늄, 페놀프탈렌>페놀프탈레인, 센치>센티',
+  // 사이시옷 (수학 값, 길, 말)
+  '최대값>최댓값, 최소값>최솟값, 대표값>대푯값, 절대값>절댓값, 근사값>근삿값, 함수값>함숫값, 기대값>기댓값, 결과값>결괏값, 극대값>극댓값, 극소값>극솟값, 갯수>개수, 촛점>초점, 댓가>대가, 머릿말>머리말, 인삿말>인사말, 등교길>등굣길, 하교길>하굣길, 장마비>장맛비, 혼자말>혼잣말, 존대말>존댓말, 나무가지>나뭇가지, 나무잎>나뭇잎, 바다물>바닷물, 뒷처리>뒤처리, 뒷풀이>뒤풀이, 뒷편>뒤편, 뒷쪽>뒤쪽, 뒷꿈치>뒤꿈치, 뒷통수>뒤통수, 윗층>위층, 윗쪽>위쪽, 아랫쪽>아래쪽',
+  // -률/-율 (모음, ㄴ 받침 뒤는 율, 나머지는 률)
+  '확율>확률, 비률>비율, 굴절율>굴절률, 증가률>증가율, 감소률>감소율, 변화률>변화율, 참여률>참여율, 성공율>성공률, 경쟁율>경쟁률, 점유률>점유율, 할인률>할인율, 환률>환율, 실업율>실업률, 이용율>이용률, 명중율>명중률, 출산률>출산율, 합격율>합격률',
+  // 이중 피동 (보여지다 → 보이다)
+  '보여지>보이, 보여진>보인, 보여짐>보임, 보여져>보여, 쓰여지>쓰이, 쓰여진>쓰인, 잊혀지>잊히, 잊혀진>잊힌, 읽혀지>읽히, 놓여지>놓이, 놓여진>놓인, 담겨지>담기, 담겨진>담긴, 닫혀지>닫히, 열려지>열리, 믿겨지>믿기, 나뉘어지>나뉘, 나뉘어진>나뉜, 되어진>된, 되어져>되어, 되였>되었, 씌여>쓰여',
+  // -이/-히, -치/-지
+  '꾸준이>꾸준히, 조용이>조용히, 정확이>정확히, 확실이>확실히, 충분이>충분히, 철저이>철저히, 섬세이>섬세히, 차분이>차분히, 각별이>각별히, 깊숙히>깊숙이, 간간히>간간이, 겹겹히>겹겹이, 샅샅히>샅샅이, 낱낱히>낱낱이, 빽빽히>빽빽이, 느긋히>느긋이, 가벼히>가벼이, 일찌기>일찍이, 생각치>생각지, 섭섭치>섭섭지, 깨끗치>깨끗지',
+  // ㅂ 불규칙 (흥미로와 → 흥미로워)
+  '흥미로와>흥미로워, 아름다와>아름다워, 가까와>가까워, 반가와>반가워, 즐거와>즐거워, 새로와>새로워, 날카로와>날카로워, 지혜로와>지혜로워, 자유로와>자유로워, 정의로와>정의로워, 평화로와>평화로워, 여유로와>여유로워',
+  // 낱말, 활용
+  '모듬>모둠>모듬북, 계시판>게시판, 휴계실>휴게실, 도데체>도대체, 갑짜기>갑자기, 귀절>구절, 싯구>시구, 싯귀>시구, 귀뜸>귀띔, 무릎쓰>무릅쓰, 움추리>움츠리, 으시대>으스대, 치루>치르, 치뤘>치렀, 치뤄>치러, 잠궈>잠가, 담궈>담가, 바꼈>바뀌었, 추스리>추스르, 뒤쳐지>뒤처지, 뒤쳐져>뒤처져, 뒤쳐진>뒤처진, 안절부절하>안절부절못하, 일사분란>일사불란, 절대절명>절체절명, 희노애락>희로애락, 풍지박산>풍비박산, 성대묘사>성대모사, 짜집기>짜깁기, 짜투리>자투리, 곱배기>곱빼기, 통채로>통째로, 안밖>안팎, 단촐>단출, 안성마춤>안성맞춤, 어줍잖>어쭙잖, 내노라>내로라, 끼여들>끼어들, 꺼꾸로>거꾸로, 여지껏>여태껏, 나즈막>나지막, 느즈막>느지막, 돌맹이>돌멩이, 알아맞추>알아맞히, 햇갈리>헷갈리, 맞딱뜨>맞닥뜨, 눈쌀>눈살, 어떡게>어떻게, 어쨋든>어쨌든, 어째뜬>어쨌든, 오랜동안>오랫동안, 발자욱>발자국, 자연스래>자연스레, 그닥>그다지, 돗보이>돋보이, 왠걸>웬걸, 삼가하>삼가, 설레이>설레, 설레였>설렜, 헤매이>헤매, 되뇌이>되뇌, 알맞는>알맞은, 걸맞는>걸맞은, 어물쩡>어물쩍, 주구장창>주야장천, 어리버리>어리바리, 들어나>드러나',
+  // -ㅁ으로써 (수단은 '써')
+  '하므로써>함으로써, 함으로서>함으로써, 됨으로서>됨으로써, 봄으로서>봄으로써',
+].join(', ').split(/\s*,\s*/).filter(Boolean).map(x => { const [wrong, right, except] = x.split('>'); return except ? { wrong, right, except, v: 2 } : { wrong, right, v: 2 }; });
+const SPELLING_VERSION = 2;
+
 const DEFAULT_RULES = {
   basics: {
     year: 2026,
@@ -1317,7 +1340,9 @@ const DEFAULT_RULES = {
     { wrong: '들어났', right: '드러났' }, { wrong: '들어남', right: '드러남' }, { wrong: '가르키', right: '가리키' }, { wrong: '더우기', right: '더욱이' },
     { wrong: '넓직', right: '널찍' }, { wrong: '닥달', right: '닦달' }, { wrong: '애띤', right: '앳된' }, { wrong: '쉽상', right: '십상' },
     { wrong: '어울어', right: '어우러' }, { wrong: '되어지', right: '되' }, { wrong: '바램', right: '바람' },
+    ...SPELLING_V2,
   ],
+  spellingV: SPELLING_VERSION,
 
   /* 접속어 (경고) */
   conjunctions: '그리고, 따라서',
@@ -1763,7 +1788,7 @@ function compileRules(R) {
   for (const row of R.specialChars || []) for (const ch of String(row.chars || '').split(/\s+/).filter(Boolean)) C.special.set(ch, { name: row.name || '특수문자', note: row.note || '' });
   C.allowedEng = new Set(splitList(R.allowedEnglish).map(x => x.toUpperCase()));
   C.units = new Set(splitList(R.units));
-  C.spelling = (R.spelling || []).filter(r => r.wrong).map(r => ({ re: new RegExp(escRe(r.wrong), 'g'), wrong: r.wrong, right: r.right || '' }));
+  C.spelling = (R.spelling || []).filter(r => r.wrong).map(r => ({ re: new RegExp(escRe(r.wrong), 'g'), wrong: r.wrong, right: r.right || '', except: String(r.except || '').split(/\s*,\s*/).filter(Boolean) }));
   C.conj = splitList(R.conjunctions);
   C.family = splitList(R.familyWords);
   C.job = splitList(R.jobWords);
@@ -1942,7 +1967,12 @@ function checkCommon(st, field, ctx) {
   /* 맞춤법 (자주 틀리는 표현) */
   for (const sp2 of C.spelling) {
     sp2.re.lastIndex = 0; let m; const ranges = [];
-    while ((m = sp2.re.exec(t))) ranges.push([m.index, m.index + m[0].length]);
+    while ((m = sp2.re.exec(t))) {
+      const s0 = m.index, e0 = s0 + m[0].length;
+      // 예외 낱말 안이면 넘어간다 (모듬 → 모둠이지만 악기 '모듬북'은 이름)
+      if (sp2.except.some(x => { const i = t.indexOf(x, Math.max(0, e0 - x.length)); return i >= 0 && i <= s0 && i + x.length >= e0; })) continue;
+      ranges.push([s0, e0]);
+    }
     if (ranges.length) ctx.add(st, field, { sev: 'warn', rule: 'spelling', reason: `자주 틀리는 표현 '${sp2.wrong}'`, suggest: sp2.right, ranges });
   }
 
@@ -3661,6 +3691,13 @@ function mergeRules(r) {
     if (r[k] === undefined) continue;
     if (k === 'basics' || k === 'limits') d[k] = Object.assign(d[k], r[k]); else d[k] = r[k];
   }
+  // 자주 틀리는 표현: 저장한 목록이 처음 값을 덮으므로, 저장한 뒤에 새로 생긴 묶음(v)만 덧붙인다 (지운 옛 항목은 되살리지 않음)
+  if (Array.isArray(r.spelling)) {
+    const seen = +r.spellingV || 1;
+    const have = new Set(r.spelling.map(x => x && x.wrong));
+    d.spelling = [...r.spelling, ...DEFAULT_RULES.spelling.filter(x => (x.v || 1) > seen && !have.has(x.wrong)).map(x => Object.assign({}, x))];
+  }
+  d.spellingV = SPELLING_VERSION;
   return d;
 }
 function adoptState(s) {
