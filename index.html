@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-11-28)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-03)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
@@ -2819,6 +2819,14 @@ function parseDelimited(text, delim) {
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ''));
 }
+function isZip(buf) { const u = new Uint8Array(buf, 0, Math.min(2, buf.byteLength)); return u[0] === 0x50 && u[1] === 0x4b; }
+/* 파일 이름과 첫 줄로 구분자 정하기: .tsv는 탭, .csv는 쉼표(첫 줄에 탭이 더 많으면 탭), 그 밖은 자동 */
+function delimOf(name, text) {
+  if (/\.tsv$/i.test(name || '')) return '\t';
+  if (!/\.csv$/i.test(name || '')) return undefined;
+  const first = String(text || '').split(/\r?\n/, 1)[0] || '';
+  return (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
+}
 
 /* ---------- xlsx 읽기 (라이브러리 없이: zip 해제 + XML) ---------- */
 async function inflateRaw(u8) {
@@ -3975,8 +3983,8 @@ function renderImport() {
   let body = '';
   if (I.mode === 'print') {
     body = `<div class="card"><div class="drop" id="dropzone">${IC.file}<div>NEIS 출력 화면의 저장 단추에서 <b>XLS</b>로 내려받은 파일을 여기에 끌어다 놓거나</div>
-        <label class="dt-btn dt-btn--brand-weak dt-btn--s" style="cursor:pointer">파일 고르기<input type="file" accept=".xlsx,.xls,.hwp,.hml,.pdf,.txt" data-act="imp-file" hidden multiple></label>
-        <div class="hint">엑셀(XLS)을 권해요. 한글(HWP)로 내려받은 파일과 글자를 복사할 수 있는 PDF도 읽어요. 여러 파일을 한 번에 골라도 돼요.</div></div>
+        <label class="dt-btn dt-btn--brand-weak dt-btn--s" style="cursor:pointer">파일 고르기<input type="file" accept=".xlsx,.xls,.csv,.tsv,.hwp,.hml,.pdf,.txt" data-act="imp-file" hidden multiple></label>
+        <div class="hint">엑셀(XLS)을 권해요. CSV, 한글(HWP)로 내려받은 파일과 글자를 복사할 수 있는 PDF도 읽어요. 여러 파일을 한 번에 골라도 돼요.</div></div>
       ${I.noText && I.noText.length ? noTextHtml(I.noText) : ''}
       ${(I.cantRead || []).map(m => `<div class="note warn" role="alert" style="margin-top:var(--sp-3)">${IC.alert}<div style="flex:1">${escHtml(m)}</div></div>`).join('')}
       <label class="field" style="margin-top:var(--sp-4)"><span>또는 출력 화면의 글을 복사해 붙여 넣기</span><textarea rows="8" data-act="imp-text" placeholder="NEIS 생기부 출력 화면에서 전체 선택해 복사한 글">${escHtml(I.text)}</textarea></label>
@@ -3991,7 +3999,7 @@ function renderImport() {
         <label class="field"><span>반 (학번이 없을 때)</span><select data-act="tb-opt" data-k="c">${opts([['', '표에 있음'], ...[...Array(12)].map((_, i) => [i + 1, (i + 1) + '반'])], T.c)}</select></label>
         <label class="field"><span>과목 (세특, 독서에서 과목 열이 없을 때)</span><input data-act="tb-opt" data-k="subject" value="${escHtml(T.subject)}" placeholder="예: 과학"></label></div>
       <label class="field" style="margin-top:var(--sp-4)"><span>NEIS 조회 화면이나 엑셀에서 표를 복사해 붙여 넣기</span><textarea rows="7" data-act="tb-text" placeholder="번호, 성명, 특기사항처럼 열이 있는 표">${escHtml(T.text)}</textarea></label>
-      <div class="row" style="margin-top:var(--sp-3)"><label class="dt-btn dt-btn--weak dt-btn--s" style="cursor:pointer">엑셀, CSV 파일 고르기<input type="file" accept=".xlsx,.csv,.tsv,.txt" data-act="tb-file" hidden></label>
+      <div class="row" style="margin-top:var(--sp-3)"><label class="dt-btn dt-btn--weak dt-btn--s" style="cursor:pointer">엑셀, CSV 파일 고르기<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" data-act="tb-file" hidden></label>
         ${T.sheets && T.sheets.length > 1 ? `<select data-act="tb-sheet" aria-label="시트">${T.sheets.map((s, i) => `<option value="${i}">${escHtml(s.name)}</option>`).join('')}</select>` : ''}
         <span class="spacer"></span><button class="dt-btn dt-btn--weak" data-act="tb-parse" ${T.text.trim() || T.rows ? '' : 'disabled'}>표 읽기</button></div>
       ${T.rows ? rolesHtml(T) : ''}</div>`;
@@ -4082,12 +4090,17 @@ async function handlePrintFiles(files) {
         const sheets = await readXlsx(buf);
         const recs = sheets.flatMap(sh => parseNeisRows(sh.rows.map(r => r.map(maskPersonal))));
         if (recs.length) { const r = neisRecsToStudents(recs, { year }); neisLists.push(r.students); neisNotes.push(`${f.name}: 학생 ${r.students.length}명, ${recs.length}줄을 읽었어요`, ...r.notes); }
-        else if (sheets[0] && sheets[0].rows.length) {
-          // 모르는 모양의 표: 표 붙여넣기로 열어 열의 뜻을 고르게 한다
-          const T = I.table; T.sheets = sheets; T.rows = sheets[0].rows.map(r => r.map(maskPersonal)); T.text = '';
-          const gr = guessRoles(T.rows); T.header = gr.header; T.roles = gr.roles; I.mode = 'table'; I.preview = null;
-          toast(`${f.name}의 모양을 알아보지 못해 표 붙여넣기로 열었어요. 열의 뜻을 골라 주세요`);
-        }
+        else if (sheets[0] && sheets[0].rows.length) openAsTable(f.name, sheets[0].rows.map(r => r.map(maskPersonal)), sheets);
+        continue;
+      }
+      if (/\.(csv|tsv)$/i.test(f.name)) {
+        // CSV: 엑셀과 같은 칸 배열로 바꿔 NEIS 보고서 모양인지 본다
+        const text = decodeText(buf);
+        const rows = parseDelimited(maskPersonal(text), delimOf(f.name, text));
+        const recs = parseNeisRows(rows);
+        if (recs.length) { const r = neisRecsToStudents(recs, { year }); neisLists.push(r.students); neisNotes.push(`${f.name}: 학생 ${r.students.length}명, ${recs.length}줄을 읽었어요`, ...r.notes); }
+        else if (rows.length) openAsTable(f.name, rows, null);
+        else cantRead.push(`${f.name}: 파일에서 표를 찾지 못했어요. 엑셀에서 연 뒤 내용이 보이는지 확인해 주세요`);
         continue;
       }
       if (looksLikeHwpml(head)) {
@@ -4121,6 +4134,12 @@ async function handlePrintFiles(files) {
     I.preview = { students, notes, dropped: (I.preview && I.preview.dropped) || 0, masked: 0 };
   }
   render();
+}
+/* 모르는 모양의 표: 표 붙여넣기로 열어 열의 뜻을 고르게 한다 */
+function openAsTable(name, rows, sheets) {
+  const I = App.imp; const T = I.table; T.sheets = sheets; T.rows = rows; T.text = '';
+  const gr = guessRoles(T.rows); T.header = gr.header; T.roles = gr.roles; I.mode = 'table'; I.preview = null;
+  toast(`${name}의 모양을 알아보지 못해 표 붙여넣기로 열었어요. 열의 뜻을 골라 주세요`);
 }
 function readPrintText(text, pages) {
   const year = +App.state.rules.basics.year || 2026;
@@ -4197,11 +4216,11 @@ function renderRefs() {
     const bad = (App.refsBad || {})[d.k] || [];
     return `<div class="group-title">${d.title}</div><div class="card"><p class="hint">${escHtml(d.help)}</p>
       <textarea rows="6" data-act="ref-text" data-k="${d.k}" aria-label="${d.title}" style="margin-top:var(--sp-2)">${escHtml(S.refsText[d.k] || '')}</textarea>
-      <div class="row" style="margin-top:var(--sp-2)"><span class="hint">${rows.length ? `적용한 자료 ${rows.length}줄` : '아직 적용한 자료가 없어요'}</span><span class="spacer"></span><button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="ref-apply" data-k="${d.k}">${d.btn}</button></div>
+      <div class="row" style="margin-top:var(--sp-2)"><span class="hint">${rows.length ? `적용한 자료 ${rows.length}줄` : '아직 적용한 자료가 없어요'}</span><span class="spacer"></span><span class="row end" style="margin-left:auto"><label class="dt-btn dt-btn--weak dt-btn--s" style="cursor:pointer">파일 불러와 적용<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" data-act="ref-file" data-k="${d.k}" hidden></label><button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="ref-apply" data-k="${d.k}">${d.btn}</button></span></div>
       ${bad.length ? `<p class="bad" style="margin-top:var(--sp-2)">읽지 못한 줄 ${bad.length}개: ${bad.slice(0, 3).map(escHtml).join(' / ')}</p>` : ''}
       ${table ? `<div class="sum-wrap"><table class="vtable"><tbody>${table}</tbody></table></div>` : ''}</div>`;
   }).join('');
-  $('#tab-refs').innerHTML = `<div class="page"><h1>기준 자료</h1><p class="page-desc">학생 이름이 든 명단은 여기에 붙여 넣어요. 엑셀에서 복사해 붙여 넣어도 돼요.</p>${cards}</div>`;
+  $('#tab-refs').innerHTML = `<div class="page"><h1>기준 자료</h1><p class="page-desc">학생 이름이 든 명단은 여기에 붙여 넣어요. 엑셀에서 복사해 붙여 넣어도 되고, [파일 불러와 적용]으로 엑셀이나 CSV 파일을 고르면 칸에 채우고 바로 적용해요.</p>${cards}</div>`;
 }
 
 /* =====================================================================
@@ -4428,6 +4447,7 @@ function onChange(e) {
     case 'ck': { const r = rv(el.dataset.h); if (el.checked) r.ck[el.dataset.key] = 1; else delete r.ck[el.dataset.key]; save(); break; }
     case 'imp-file': handlePrintFiles([...el.files]); el.value = ''; break;
     case 'tb-file': tableFile(el.files[0]); el.value = ''; break;
+    case 'ref-file': refFile(el.dataset.k, el.files[0]); el.value = ''; break;
     case 'tb-sheet': { const T = App.imp.table; const sh = T.sheets[+el.value]; T.rows = sh.rows; const g = guessRoles(T.rows); T.header = g.header; T.roles = g.roles; render(); break; }
     case 'tb-opt': App.imp.table[el.dataset.k] = el.value; if (el.dataset.k === 'item' && App.imp.table.rows) { App.imp.preview = null; render(); } break;
     case 'tb-role': App.imp.table.roles[+el.dataset.i] = el.value; break;
@@ -4519,8 +4539,8 @@ async function tableFile(file) {
   if (!file) return; const T = App.imp.table;
   try {
     const buf = await file.arrayBuffer();
-    if (/\.xlsx$/i.test(file.name)) { T.sheets = await readXlsx(buf); T.rows = (T.sheets[0] || { rows: [] }).rows.map(r => r.map(maskPersonal)); T.text = ''; }
-    else { T.sheets = null; T.text = decodeText(buf); T.rows = parseDelimited(maskPersonal(T.text)); }
+    if (isZip(buf)) { T.sheets = await readXlsx(buf); T.rows = (T.sheets[0] || { rows: [] }).rows.map(r => r.map(maskPersonal)); T.text = ''; }
+    else { T.sheets = null; const text = decodeText(buf); T.text = ''; T.rows = parseDelimited(maskPersonal(text), delimOf(file.name, text)); }
     if (!T.rows.length) { toast('파일에서 표를 찾지 못했어요'); return; }
     const g = guessRoles(T.rows); T.header = g.header; T.roles = g.roles; App.imp.preview = null; render();
   } catch (e) { console.error(e); toast('파일을 읽지 못했어요. 엑셀(xlsx)이나 CSV 파일인지 확인해 주세요'); }
@@ -4539,6 +4559,21 @@ async function delClass(g, c) {
   if (!ok) return;
   for (const h of hs) { delete App.state.students[h]; delete App.state.review[h]; }
   runAll(); save(); render(); toast(`${g}학년 ${c}반 자료를 지웠어요`);
+}
+/* 기준 자료 파일: 칸을 탭으로 이은 줄로 바꿔 칸에 넣고 바로 적용한다 (엑셀에서 복사해 붙여 넣은 것과 같음).
+   숫자가 하나도 없는 줄(머리줄 '학번 이름 직책')은 뺀다 */
+async function refFile(k, file) {
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer(); let rows;
+    if (isZip(buf)) { const sheets = await readXlsx(buf); rows = (sheets[0] || { rows: [] }).rows; }
+    else { const text = decodeText(buf); rows = parseDelimited(text, delimOf(file.name, text)); }
+    const lines = rows.map(r => r.map(x => maskPersonal(String(x == null ? '' : x)).replace(/\s+/g, ' ').trim()).filter(Boolean).join('\t'))
+      .filter(l => l && /\d/.test(l));
+    if (!lines.length) { toast('파일에서 학번이 있는 줄을 찾지 못했어요'); return; }
+    App.state.refsText[k] = lines.join('\n');
+    applyRef(k);
+  } catch (e) { console.error(e); toast('파일을 읽지 못했어요. 엑셀(xlsx)이나 CSV 파일인지 확인해 주세요'); }
 }
 function applyRef(k) {
   const S = App.state; const year = +S.rules.basics.year || 2026; const text = S.refsText[k] || '';
