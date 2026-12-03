@@ -685,7 +685,7 @@ input[type="checkbox"][role="switch"].dt-switch-l { --ctl-sw-w: 52px; --ctl-sw-h
    생기부 점검 도우미 화면 (당토 디자인: 밀도 촘촘, 개성 담백, 주색 숲)
    ===================================================================== */
 html, body { height: 100%; }
-body { overflow: hidden; }
+body { overflow: hidden; display: flex; flex-direction: column; }
 .muted { color: var(--text-muted); }
 .num, td.n, .tabular { font-variant-numeric: tabular-nums; }
 svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -694,12 +694,12 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 
 /* ---------- 머리 막대 ---------- */
 .appbar {
-  height: 3rem; display: flex; align-items: center; gap: var(--sp-6);
+  min-height: 3rem; flex: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-6);
   padding: 0 var(--page-x); background: var(--surface); border-bottom: 1px solid var(--line);
   position: relative; z-index: 5;
 }
 .brand { font-size: 0.9375rem; font-weight: var(--fw-semibold); white-space: nowrap; color: var(--text-strong); }
-.tabs { display: flex; gap: var(--sp-5); height: 100%; min-width: 0; }
+.tabs { display: flex; gap: var(--sp-5); height: 3rem; min-width: 0; }
 .tabs button {
   position: relative; height: 100%; border: 0; background: none; padding: 0; cursor: pointer;
   font: inherit; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
@@ -708,10 +708,14 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .tabs button[aria-selected="true"] { color: var(--text-strong); font-weight: var(--fw-semibold); }
 .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text-strong); }
 .tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.appbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
+.appbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); min-height: 2.5rem; }
 #saveState { font-size: var(--fs-small); white-space: nowrap; }
+/* 글자 크기 고르기: 머리 막대 안이라 낮게. '가' 크기는 px로 고정해 단계 차이가 늘 보이게 */
+.fsz.dt-seg { padding: 2px; grid-auto-columns: auto; align-items: center; }
+.fsz.dt-seg > button { min-height: 1.75rem; min-width: 1.875rem; padding: 0 0.375rem; font-weight: var(--fw-semibold); line-height: 1; }
+.fsz-l { font-size: var(--fs-caption); color: var(--text-muted); padding: 0 0.25rem 0 0.5rem; white-space: nowrap; }
 
-main { height: calc(100dvh - 3rem); position: relative; }
+main { flex: 1 1 auto; min-height: 0; position: relative; }
 .tabpane { height: 100%; overflow: auto; overscroll-behavior: contain; }
 .page { max-width: 72rem; margin: 0 auto; padding: var(--sp-6) var(--page-x) var(--sp-12); }
 .page h1 { font-size: var(--fs-title); font-weight: var(--fw-semibold); }
@@ -827,11 +831,15 @@ mark.hl-manual, .ex mark.e-manual { background: var(--info-weak); box-shadow: in
 .ftext + .ftext { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .flabel { font-size: var(--fs-small); color: var(--text-muted); font-weight: var(--fw-semibold); display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
 .flabel .len { font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
+.flabel { align-items: baseline; flex-wrap: wrap; }
+.flabel .fname { font-size: var(--fs-body); color: var(--text-strong); }
 /* 과목마다 한 상자 (세특, 독서) */
 .fbox { background: var(--fill-subtle); border-radius: var(--r-control); padding: var(--sp-3) var(--sp-4); margin-top: var(--sp-3); }
 .fbox .flabel { margin-top: 0; color: var(--text-strong); }
+.fbox .flabel { gap: var(--sp-3); }
+.fbox .flabel .fname { font-size: var(--fs-title-s); font-weight: var(--fw-semibold); letter-spacing: -0.2px; }
 .fbox .flabel .len { color: var(--text-muted); }
-.fbox .ftext { margin-top: var(--sp-1); }
+.fbox .ftext { margin-top: var(--sp-2); }
 .flist { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
 .flist li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--sp-2); font-size: var(--fs-small); line-height: 1.5; align-items: start; }
 .flist .icon-btn { width: 1.75rem; height: 1.75rem; margin-top: -3px; }
@@ -1119,7 +1127,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1023px) {
   body { overflow: auto; }
-  main { height: auto; min-height: calc(100dvh - 3rem); }
+  main { flex: none; height: auto; min-height: calc(100dvh - 3rem); }
   .tabpane { height: auto; overflow: visible; }
   .check-layout, .rules-layout { grid-template-columns: minmax(0, 1fr); height: auto; }
   .side, .rules-nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45dvh; }
@@ -1136,7 +1144,13 @@ html:has(dialog[open]) { overflow: hidden; }
   .tabs button { flex-direction: column; justify-content: center; gap: 2px; font-size: var(--fs-caption); height: 100%; }
   .tabs button svg { display: block; width: 22px; height: 22px; }
   .tabs button[aria-selected="true"]::after { display: none; }
-  #tabbtn-home { display: none; }   /* 휴대폰 아래 탭은 5개까지: 처음 화면은 왼쪽 위 이름으로 */
+  #tabbtn-home { display: none; }
+  .fsz-l, #saveState { display: none; }
+  /* 글자를 키우면 머리 막대를 두 줄로 접고, 아래 탭 이름은 화면 폭에 맞춰 줄인다 */
+  .appbar { height: auto; min-height: 3rem; flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; }
+  .appbar-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; min-height: 0; }
+  .tabs button { font-size: min(var(--fs-caption), 3.1vw); min-width: 0; }
+  .tabs button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }   /* 휴대폰 아래 탭은 5개까지: 처음 화면은 왼쪽 위 이름으로 */
   main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
   .filters input[type="search"] { width: 100%; }
   .mhead, .filters, .detail { padding-left: var(--page-x); padding-right: var(--page-x); }
@@ -1154,6 +1168,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* ---------- 인쇄 ---------- */
 @media print {
   @page { size: A4; margin: 12mm; }
+  html { font-size: 100% !important; }   /* 글자 크기를 바꿔도 인쇄는 처음 크기 */
   html, body { height: auto; overflow: visible; background: #fff; }
   body > *:not(#printArea) { display: none !important; }
   #printArea { display: block; }
@@ -1168,7 +1183,7 @@ html:has(dialog[open]) { overflow: hidden; }
 <header class="appbar">
   <button class="brand" data-act="tab" data-k="home" title="처음 화면으로">생기부 점검</button>
   <nav class="tabs" id="tabs" role="tablist" aria-label="주요 메뉴"></nav>
-  <div class="appbar-right"><span id="saveState" class="muted" aria-live="polite"></span><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="help">도움말</button><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="backup">백업</button></div>
+  <div class="appbar-right"><span id="saveState" class="muted" aria-live="polite"></span><div class="dt-seg fsz" id="fontCtl" role="group" aria-label="글자 크기"></div><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="help">도움말</button><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="backup">백업</button></div>
 </header>
 <main>
   <section id="tab-home" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-home" hidden></section>
@@ -4023,8 +4038,32 @@ function shortReason(f) {
 function renderShell() {
   $('#tabs').innerHTML = TABS.map(t => `<button role="tab" id="tabbtn-${t.k}" aria-controls="tab-${t.k}" aria-selected="${App.ui.tab === t.k}" data-act="tab" data-k="${t.k}">${t.ic}<span>${t.label}</span></button>`).join('');
   for (const t of TABS) $('#tab-' + t.k).hidden = App.ui.tab !== t.k;
+  const fc = $('#fontCtl'); if (fc) fc.innerHTML = fontCtlHtml();
   setSaveState();
 }
+
+/* ---------- 글자 크기 (노안 배려) ----------
+   화면 전체의 rem 기준을 바꿔 글자, 간격, 단추를 함께 키운다. 학생 자료가 아니라 이 브라우저의 화면 설정이라 따로 저장한다.
+   '작게'가 처음 크기(가장 작은 글자 12px)라 그보다 줄이지 않는다. 인쇄는 늘 처음 크기(app.css의 @media print). */
+const FONT_KEY = 'sgb-checker-font';
+const FONT_SIZES = [
+  { pct: 100, label: '작게', px: 12 }, { pct: 112.5, label: '보통', px: 15 },
+  { pct: 125, label: '크게', px: 18 }, { pct: 143.75, label: '아주 크게', px: 22 },
+];
+function fontLevel() { let v = 0; try { v = +(localStorage.getItem(FONT_KEY) || 0); } catch (e) {} return FONT_SIZES[v] ? v : 0; }
+function applyFont(k) { document.documentElement.style.fontSize = FONT_SIZES[k].pct === 100 ? '' : FONT_SIZES[k].pct + '%'; }
+function setFont(k) {
+  if (!FONT_SIZES[k]) return;
+  try { localStorage.setItem(FONT_KEY, String(k)); } catch (e) {}
+  applyFont(k); renderShell(); $(`#fontCtl [data-k="${k}"]`)?.focus();
+  toast(`글자를 ${FONT_SIZES[k].label} 보여 줘요`);
+}
+function fontCtlHtml() {
+  const cur = fontLevel();
+  return `<span class="fsz-l" aria-hidden="true">글자</span>` + FONT_SIZES.map((f, i) => `<button type="button" data-act="fsz" data-k="${i}" aria-pressed="${i === cur}" aria-label="글자 ${f.label}" title="글자 ${f.label}"><span style="font-size:${f.px}px">가</span></button>`).join('');
+}
+applyFont(fontLevel());
+
 let _mainKey = '';
 function render() {
   renderShell();
@@ -4208,7 +4247,7 @@ function detailHtml(h) {
     const ifs = fs.filter(f => f.item === it);
     const flds = fields.filter(f => f.item === it);
     let body = '';
-    const fieldBlock = (fld, showLabel) => `${showLabel ? `<div class="flabel">${escHtml(fld.label)} ${fld.limit ? lenHtml(fld.text, fld.limit) : ''}</div>` : ''}<div class="ftext">${markText(fld.text, fOf(fld.fid))}</div>${fixBoxHtml(h, fld, fOf(fld.fid))}`;
+    const fieldBlock = (fld, showLabel) => `${showLabel ? `<div class="flabel"><span class="fname">${escHtml(fld.label)}</span> ${fld.limit ? lenHtml(fld.text, fld.limit) : ''}</div>` : ''}<div class="ftext">${markText(fld.text, fOf(fld.fid))}</div>${fixBoxHtml(h, fld, fOf(fld.fid))}`;
     if (it === 'personal') {
       body = `<dl class="kv"><dt>학적사항</dt><dd style="white-space:pre-wrap">${escHtml(st.personal.changes || '없음')}</dd></dl>` + flds.map(f => fieldBlock(f, true)).join('');
     } else if (it === 'attendance') {
@@ -4715,6 +4754,7 @@ function onClick(e) {
   if (homeAct(a, el)) return;
   switch (a) {
     case 'tab': u.tab = el.dataset.k; render(); $('#tabbtn-' + u.tab)?.focus(); break;
+    case 'fsz': setFont(+el.dataset.k); break;
     case 'grade': u.g = +el.dataset.g; u.c = null; u.h = null; u.view = 'list'; u.limit = 300; render(); break;
     case 'cls': { const c = el.dataset.c === '' ? null : +el.dataset.c; u.c = (u.c === c && !u.h && c != null) ? null : c; u.h = null; u.view = 'list'; u.limit = 300; render(); break; }
     case 'stu': if (!el.dataset.h) break; { const st = S.students[el.dataset.h]; if (!st) break; u.g = st.grade; if (u.c != null) u.c = st.cls; else if (!scopeStudents().some(s => s.h === st.h)) u.c = st.cls; openStudent(st.h); } break;
@@ -4961,7 +5001,7 @@ function init() {
   window.addEventListener('beforeunload', () => save(true));
   try { history.replaceState({ sgb: 1, h: null }, ''); } catch (e) {}
   window.addEventListener('popstate', onPopState);
-  window.addEventListener('storage', (e) => { if (e.key === STORE_KEY) { App.state = loadState(); runAll(); render(); toast('다른 창에서 바꾼 자료를 불러왔어요'); } });
+  window.addEventListener('storage', (e) => { if (e.key === FONT_KEY) { applyFont(fontLevel()); renderShell(); } if (e.key === STORE_KEY) { App.state = loadState(); runAll(); render(); toast('다른 창에서 바꾼 자료를 불러왔어요'); } });
   render();
 }
 document.addEventListener('DOMContentLoaded', init);
@@ -5149,6 +5189,7 @@ function guideHtml(k) {
 }
 
 const FAQ = [
+  ['글자가 너무 작아요.', "오른쪽 위 '글자' 옆의 가 단추 4개 중 하나를 눌러요. 오른쪽으로 갈수록 커지고, 고른 크기는 이 브라우저에 기억돼요. 인쇄하는 요청서는 늘 같은 크기예요."],
   ['학생 자료는 어디에 저장되나요?', '이 컴퓨터의 이 브라우저 안에만 저장돼요. 인터넷으로 보내지 않고, 다른 컴퓨터나 다른 브라우저에서는 보이지 않아요. 불러올 때 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.'],
   ['다른 컴퓨터에서 이어서 하려면요?', '오른쪽 위 [백업]에서 백업 파일을 내려받고, 다른 컴퓨터에서 [백업 파일 불러오기]로 열어요. 백업 파일에는 학생 정보가 들어 있으니 안전한 곳에 보관해요.'],
   ['다 쓴 자료는 어떻게 지우나요?', '한 반씩 지울 때는 [불러오기] 아래 목록의 [이 반 자료 지우기], 모두 지울 때는 [백업]의 [이 브라우저의 모든 자료 지우기]를 눌러요. 지운 자료는 되돌릴 수 없어요.'],
