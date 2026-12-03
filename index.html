@@ -962,37 +962,35 @@ html:has(dialog[open]) { overflow: hidden; }
 .hero { padding: var(--sp-6); }
 .hero h1 { font-size: var(--fs-title); letter-spacing: -0.4px; color: var(--text-strong); }
 .hero .lead { margin: var(--sp-2) 0 0; line-height: 1.65; max-width: 44rem; color: var(--text); }
-.hero-feats { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--text-muted); font-size: var(--fs-small); }
-.hero-feats li { display: inline-flex; align-items: center; gap: 6px; }
-.hero-feats svg.i { width: 16px; height: 16px; color: var(--positive); }
-.hero-stat { margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--fill-subtle); border-radius: var(--r-control); max-width: 36rem; }
-.hero-stat p { margin: 0; line-height: 1.6; }
-.h-meter { height: 6px; border-radius: 3px; background: var(--line); margin: var(--sp-2) 0; overflow: hidden; }
+.h-meter { height: 6px; border-radius: 3px; background: var(--fill-subtle); margin: var(--sp-3) 0 0; overflow: hidden; max-width: 40rem; }
 .h-meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.h-meta { margin: var(--sp-2) 0 0; color: var(--text); }
+.h-meta b { color: var(--text-strong); font-weight: var(--fw-semibold); }
 .hero-acts { margin-top: var(--sp-5); }
 .safe { display: flex; align-items: center; gap: 6px; margin: var(--sp-4) 0 0; font-size: var(--fs-small); color: var(--text-muted); }
 .safe svg.i { width: 16px; height: 16px; }
 
-.hguide { padding: var(--sp-5) var(--sp-6); scroll-margin-top: var(--sp-4); }
-.g-head { display: flex; align-items: baseline; gap: var(--sp-3); }
-.g-head h2:focus { outline: none; }
-.g-count { margin-left: auto; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.g-desc { margin: var(--sp-1) 0 0; color: var(--text-muted); line-height: 1.6; max-width: 44rem; }
+/* 사용 안내 카드: 탭 셋(처음 쓰는 법, 알아 둘 점, 자주 묻는 질문) 중 한 쪽만 보여 준다 */
+.hguide-card { padding: var(--sp-5) var(--sp-6) var(--sp-6); scroll-margin-top: var(--sp-4); }
+.gc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.gc-head h2:focus { outline: none; }
+.gc-tabs { grid-auto-columns: auto; }
+.g-desc { margin: var(--sp-4) 0 0; color: var(--text-muted); line-height: 1.6; max-width: 44rem; }
 .home mark { color: var(--text-strong); }
 .g-steps { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .g-steps button {
   display: inline-flex; align-items: center; gap: 6px; height: 2rem; padding: 0 var(--sp-3) 0 4px; border: 0; border-radius: var(--r-full);
-  background: var(--fill-subtle); color: var(--text-muted); font: inherit; font-size: var(--fs-small); cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--text-muted); font: inherit; font-size: var(--fs-small); cursor: pointer; white-space: nowrap;
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .g-steps button:hover { color: var(--text-strong); }
-.g-steps .n { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.g-steps .n { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--fill-subtle); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
 .g-steps button[aria-current="step"] { background: var(--accent-weak); color: var(--accent-text); font-weight: var(--fw-semibold); }
 .g-steps button[aria-current="step"] .n { background: var(--accent); color: var(--on-accent); }
 .g-steps button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .g-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-6); margin-top: var(--sp-4); align-items: start; }
 .g-fig { background: var(--bg); border-radius: var(--r-card); padding: var(--sp-5); min-height: 19rem; display: grid; align-content: center; gap: var(--sp-2); }
-.g-body.is-quiz .g-fig { align-content: start; }
+.g-body.is-quiz { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .g-pic { margin: 0; }
 .g-cap { margin: 0; text-align: center; font-size: var(--fs-caption); color: var(--text-muted); }
 .g-text h3 { font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-strong); }
@@ -1008,6 +1006,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .g-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: var(--sp-3) 0 0; font-size: var(--fs-small); line-height: 1.6; }
 .g-dl dd { margin: 0; }
 .g-nav { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); }
+.g-count { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 그림: 실제 화면을 흉내 낸 작은 모형 */
 .mock { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-control); overflow: hidden; font-size: var(--fs-caption); color: var(--text); box-shadow: var(--shadow-1); text-align: left; }
@@ -1113,6 +1112,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .nz-popb > .hot { margin-right: 10px; }
 .nz-popb .nz-btn { min-width: 3.75rem; justify-content: center; }
 .nz-under { opacity: 0.55; min-height: 6.5rem; }
+.nz-dim { opacity: 0.6; filter: saturate(0.35); }
+.nz-rest { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+div.nz-dim { display: grid; gap: var(--sp-2); }
 
 /* 눌러 보는 곳 */
 .hot { position: relative; display: inline-flex; border-radius: 8px; outline: 2px solid var(--accent); outline-offset: 2px; cursor: pointer; }
@@ -1129,25 +1131,23 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 
 /* 금지어 연습 */
-.quiz { display: grid; gap: var(--sp-2); }
-.qz { background: var(--surface); border-radius: var(--r-control); padding: var(--sp-3); }
+.quiz { display: grid; }
+.qz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
 .qz-s { margin: 0; line-height: 1.6; color: var(--text-strong); }
-.qz-a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--sp-2); }
+.qz-a { display: flex; align-items: center; gap: 6px; }
 .qz-ok { background: var(--positive-weak); color: var(--positive); box-shadow: inset 0 0 0 1.5px var(--positive); }
 .qz-no { background: var(--warning-weak); color: var(--warning); box-shadow: inset 0 0 0 1.5px var(--warning); }
-.qz-r { display: flex; align-items: flex-start; gap: 4px; flex: 1 1 100%; font-size: var(--fs-small); line-height: 1.5; margin-top: 2px; }
+.qz-r { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 4px; margin: 0; font-size: var(--fs-small); line-height: 1.5; }
 .qz-r b { font-weight: var(--fw-semibold); }
 .qz-r svg.i { width: 16px; height: 16px; margin-top: 2px; }
 .qz-r.ok svg.i { color: var(--positive); }
 .qz-r.no svg.i { color: var(--warning); }
-.qz-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-small); color: var(--text-muted); min-height: 1.5em; }
+.qz-sum { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-muted); min-height: 1.5em; }
 .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
 
 /* 자주 묻는 질문 */
-.faq { padding: var(--sp-5) var(--sp-6); scroll-margin-top: var(--sp-4); }
-.faq h2:focus { outline: none; }
-.faq details { border-top: 1px solid var(--line); }
-.faq h2 + details { margin-top: var(--sp-3); }
+.faq { margin-top: var(--sp-3); }
+.faq details + details { border-top: 1px solid var(--line); }
 .faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 2.75rem; cursor: pointer; font-weight: var(--fw-semibold); color: var(--text-strong); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary svg.i { color: var(--text-muted); transition: transform var(--dur-fast) var(--ease); }
@@ -1160,7 +1160,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .g-fig { min-height: 0; padding: var(--sp-4); }
 }
 @media (max-width: 743px) {
-  .hero, .hguide, .faq { padding: var(--sp-4); }
+  .hero, .hguide-card { padding: var(--sp-4); }
+  .gc-tabs { width: 100%; grid-auto-columns: 1fr; }
+  .qz { grid-template-columns: minmax(0, 1fr); }
   .g-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--sp-4)); padding-right: var(--sp-4); }
   .g-fig { padding: var(--sp-3); }
   .mk-split { grid-template-columns: minmax(0, 1fr); }
@@ -5083,6 +5085,8 @@ IC.print = svg('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" r
 TABS.unshift({ k: 'home', label: '처음 화면', ic: IC.home });
 App.ui.tab = 'home';
 App.ui.guide = { start: 0, notes: 0 };
+App.ui.guideTab = 'start';   // 사용 안내 카드에서 연 쪽: start, notes, faq
+const GUIDE_TABS = [['start', '처음 쓰는 법'], ['notes', '알아 둘 점'], ['faq', '자주 묻는 질문']];
 App.ui.quiz = {};
 
 /* ---------- 그림 조각 ---------- */
@@ -5102,7 +5106,7 @@ const nz = {
   // 단추 줄. pop이면 엑셀내려받기에 번호를 달고 아래에 형식 고르는 작은 창을 연다
   tool: (pop) => `<div class="nz-tool"><span class="nz-total">Total 31</span><span class="spacer"></span>${pop
     ? `<span class="nz-dl">${mk.hot(1, nz.btn(IC.sheet + '엑셀내려받기', 'green'))}<span class="nz-pop"><span class="nz-radios"><span class="on"><i></i>엑셀</span><span><i></i>한셀</span><span><i></i>CSV</span></span><span class="nz-popb">${mk.hot(2, nz.btn('확인', 'navy'))}${nz.btn('취소', 'line')}</span></span></span>`
-    : nz.btn(IC.sheet + '엑셀내려받기', 'green')}${nz.btn(IC.sheet + '엑셀업로드', 'green')}${nz.btn('저장', 'blue')}${nz.btn('삭제', 'navy')}${nz.btn('출력', 'blue')}</div>`,
+    : nz.btn(IC.sheet + '엑셀내려받기', 'green')}<span class="nz-rest${pop ? ' nz-dim' : ''}">${nz.btn(IC.sheet + '엑셀업로드', 'green')}${nz.btn('저장', 'blue')}${nz.btn('삭제', 'navy')}${nz.btn('출력', 'blue')}</span></div>`,
   table: () => `<div class="nz-tbl"><div class="nz-tr nz-th"><span>반/번호</span><span>성명</span><span>구분</span><span>세부능력 및 특기사항</span></div>${[['1/1', '홍길동'], ['1/2', '김철수'], ['1/3', '이영희']].map(([n, m]) => `<div class="nz-tr"><span>${n}</span><span class="u">${m}</span><span>일반</span><span class="nz-cell">${mk.lines(1)}</span></div>`).join('')}</div>`,
 };
 const mkRows = (rows) => `<div class="mk-list">${rows.map(r => `<div class="mk-li">${r.map((c, i) => `<span class="c${i}">${c}</span>`).join('')}</div>`).join('')}</div>`;
@@ -5115,8 +5119,8 @@ const mkSheet = (title) => `<div class="mk-paper"><div class="mk-ptitle">${title
 const HOME_GUIDE = {
   start: {
     title: '처음 쓰는 법',
-    desc: 'NEIS 생활기록부에서 파일을 내려받아 이 앱에 넣고, 지적을 확인해 담임 선생님께 알리기까지 6단계예요.',
-    after: { to: 'guide-notes', label: '알아 둘 점 보기' },
+    desc: '',
+    after: { to: 'guide-notes', label: '다음: 알아 둘 점' },
     steps: [
       {
         short: 'NEIS 조회', title: 'NEIS 생활기록부에서 세특 조회하기',
@@ -5124,7 +5128,7 @@ const HOME_GUIDE = {
         fig: () => mk.win('NEIS 생활기록부', `${nz.title}
           <div class="nz-filter">${mk.hot(1, `<div class="nz-fields">${nz.field('학년도', '2026')}${nz.field('학기', '2학기')}${nz.field('학년', '2')}${nz.field('과목', '과학')}${nz.field('강의실', '1')}</div>`, true)}
             <div class="nz-frow"><span class="nz-chk">${IC.tick}</span>영재 미표시<span class="spacer"></span>${mk.hot(2, nz.btn(IC.search + '조회', 'blue'))}</div></div>
-          ${nz.tool()}${nz.table()}`, 'neis nz'),
+          <div class="nz-dim">${nz.tool()}${nz.table()}</div>`, 'neis nz'),
         body: `<p>NEIS 생활기록부의 <b>과목별세부능력및특기사항</b> 화면을 열어요.</p>
           <ol class="g-list"><li>학년도, 학기, 학년, 과목, 강의실을 골라요.</li><li>[조회]를 눌러 학생 목록을 불러와요.</li></ol>`,
       },
@@ -5176,9 +5180,9 @@ const HOME_GUIDE = {
     ],
   },
   notes: {
-    title: '결과를 볼 때 알아 둘 점',
+    title: '알아 둘 점',
     desc: '앱은 낱말과 글 모양으로 찾기 때문에 괜찮은 글을 지적하기도 해요. 지적이 보이면 원문을 읽고 판단해 주세요.',
-    after: { to: 'guide-faq', label: '자주 묻는 질문 보기' },
+    after: { to: 'guide-faq', label: '다음: 자주 묻는 질문' },
     steps: [
       {
         short: '금지어', title: '금지어는 앞뒤 문맥을 읽고 판단해요',
@@ -5241,26 +5245,39 @@ function quizHtml() {
   return `<div class="quiz">${QUIZ.map((q, i) => {
     const ans = Q[i]; const ok = ans === q.a;
     const b = (k, t) => `<button type="button" class="dt-btn dt-btn--s ${ans === k ? (ok ? 'qz-ok' : 'qz-no') : 'dt-btn--weak'}" data-act="g-quiz" data-i="${i}" data-a="${k}" aria-pressed="${ans === k}">${t}</button>`;
-    return `<div class="qz"><p class="qz-s">${q.s}</p><div class="qz-a">${b('fix', '고쳐요')}${b('keep', '그대로 둬요')}${ans ? `<span class="qz-r ${ok ? 'ok' : 'no'}">${ok ? IC.ok : IC.info}<span><b>${ok ? '맞아요.' : '아니에요.'}</b> ${ok ? '' : (q.a === 'fix' ? '고쳐야 해요. ' : '그대로 둬도 돼요. ')}${q.why}</span></span>` : ''}</div></div>`;
+    return `<div class="qz"><p class="qz-s">${q.s}</p><div class="qz-a">${b('fix', '고쳐요')}${b('keep', '그대로 둬요')}</div>${ans ? `<p class="qz-r ${ok ? 'ok' : 'no'}">${ok ? IC.ok : IC.info}<span><b>${ok ? '맞아요.' : '아니에요.'}</b> ${ok ? '' : (q.a === 'fix' ? '고쳐야 해요. ' : '그대로 둬도 돼요. ')}${q.why}</span></p>` : ''}</div>`;
   }).join('')}<p class="qz-sum" aria-live="polite">${done ? `${QUIZ.length}문제 중 ${done}문제를 골랐고 ${right}문제를 맞혔어요.` : ''}${done ? ' <button type="button" class="linkish" data-act="g-quiz-reset">다시 풀기</button>' : ''}</p></div>`;
 }
 
-/* ---------- 안내 묶음 하나 (단계 칩, 그림, 설명, 이전 다음) ---------- */
+/* ---------- 안내 묶음 하나 (단계 칩, 그림, 설명, 이전 다음). 사용 안내 카드의 한 쪽 ---------- */
 function guideHtml(k) {
   const G = HOME_GUIDE[k], n = G.steps.length, i = Math.min(App.ui.guide[k] || 0, n - 1), s = G.steps[i];
   const chips = G.steps.map((x, j) => `<li><button type="button" data-act="g-go" data-g="${k}" data-i="${j}" ${j === i ? 'aria-current="step"' : ''}><span class="n">${j + 1}</span>${x.short}</button></li>`).join('');
   const next = i < n - 1
     ? `<button type="button" class="dt-btn dt-btn--brand-weak" data-act="g-next" data-g="${k}">다음: ${G.steps[i + 1].short}${IC.right}</button>`
-    : `<button type="button" class="dt-btn dt-btn--brand-weak" data-act="g-jump" data-to="${G.after.to}">${G.after.label}${IC.down}</button>`;
-  const figHtml = s.quiz ? '' : s.fig();
-  const fig = s.quiz ? quizHtml() : `<figure class="g-pic" role="img" aria-label="${escHtml(s.alt)}" data-g="${k}"><div aria-hidden="true">${figHtml}</div></figure>`;
-  return `<section class="card hguide" id="guide-${k}" data-g="${k}" aria-labelledby="gh-${k}">
-    <div class="g-head"><h2 id="gh-${k}">${G.title}</h2><span class="g-count">${i + 1} / ${n}</span></div>
-    <p class="g-desc">${G.desc}</p>
-    <ol class="g-steps" aria-label="${G.title} 단계">${chips}</ol>
-    <div class="g-body${s.quiz ? ' is-quiz' : ''}"><div class="g-fig">${fig}${!s.quiz && figHtml.includes('class="hot') ? '<p class="g-cap">번호를 차례로 눌러 보세요. 마지막 번호를 누르면 다음 단계로 넘어가요</p>' : ''}</div>
-      <div class="g-text" aria-live="polite"><h3>${s.title}</h3>${s.body}</div></div>
-    <div class="g-nav"><button type="button" class="dt-btn dt-btn--weak" data-act="g-prev" data-g="${k}" ${i === 0 ? 'disabled' : ''}>${IC.left}이전</button><span class="spacer"></span>${next}</div>
+    : `<button type="button" class="dt-btn dt-btn--brand-weak" data-act="g-jump" data-to="${G.after.to}">${G.after.label}${IC.right}</button>`;
+  const text = `<div class="g-text" aria-live="polite"><h3>${s.title}</h3>${s.body}</div>`;
+  let body;
+  if (s.quiz) body = `<div class="g-body is-quiz">${text}${quizHtml()}</div>`;
+  else {
+    const figHtml = s.fig();
+    body = `<div class="g-body"><div class="g-fig"><figure class="g-pic" role="img" aria-label="${escHtml(s.alt)}" data-g="${k}"><div aria-hidden="true">${figHtml}</div></figure>${figHtml.includes('class="hot') ? '<p class="g-cap">번호를 차례로 눌러 보세요</p>' : ''}</div>${text}</div>`;
+  }
+  return `<div class="hguide" id="guide-${k}" data-g="${k}">
+    ${G.desc ? `<p class="g-desc">${G.desc}</p>` : ''}
+    <ol class="g-steps" aria-label="${G.title} ${n}단계">${chips}</ol>
+    ${body}
+    <div class="g-nav"><button type="button" class="dt-btn dt-btn--weak" data-act="g-prev" data-g="${k}" ${i === 0 ? 'disabled' : ''}>${IC.left}이전</button><span class="spacer"></span><span class="g-count" aria-hidden="true">${i + 1} / ${n}</span><span class="spacer"></span>${next}</div>
+  </div>`;
+}
+const faqHtml = () => `<div class="faq" id="guide-faq">${FAQ.map(([q, a]) => `<details><summary>${q}${IC.down}</summary><p>${a}</p></details>`).join('')}</div>`;
+/* 사용 안내 카드: 처음 쓰는 법, 알아 둘 점, 자주 묻는 질문을 탭으로 한 쪽씩 보여 준다 */
+function guideCardHtml() {
+  const t = App.ui.guideTab;
+  const tabs = GUIDE_TABS.map(([k, l]) => `<button type="button" role="tab" id="gt-${k}" aria-selected="${k === t}" aria-controls="guide-panel" tabindex="${k === t ? 0 : -1}" data-act="g-tab" data-t="${k}">${l}</button>`).join('');
+  return `<section class="card hguide-card" id="guide" aria-labelledby="gh-guide">
+    <div class="gc-head"><h2 id="gh-guide" tabindex="-1">사용 안내</h2><div class="dt-seg gc-tabs" role="tablist" aria-label="사용 안내">${tabs}</div></div>
+    <div id="guide-panel" role="tabpanel" aria-labelledby="gt-${t}">${t === 'faq' ? faqHtml() : guideHtml(t)}</div>
   </section>`;
 }
 
@@ -5278,37 +5295,27 @@ const FAQ = [
 /* ---------- 처음 화면 ---------- */
 function renderHome() {
   const studs = Object.values(App.state.students);
-  let stat = '', acts = '';
+  let main;
   if (studs.length) {
+    // 자료가 있으면: 한 문장과 막대 하나, 다음 할 일 단추
     const byG = {};
     for (const st of studs) (byG[st.grade] = byG[st.grade] || new Set()).add(st.cls);
     const scope = Object.keys(byG).sort().map(g => `${g}학년 ${byG[g].size}개 반`).join(', ');
     const done = studs.filter(studentDone).length;
     const left = studs.filter(st => itemsOf(st).some(it => ['flag', 'req'].includes(statusOf(st.h, it)))).length;
     const pct = Math.round(done / studs.length * 100);
-    stat = `<div class="hero-stat"><p><b>${scope}, 학생 ${studs.length}명</b>을 불러왔어요. 점검을 마친 학생은 ${done}명이에요.</p>
+    main = `<p class="lead"><b>${scope}, 학생 ${studs.length}명</b>을 불러왔어요.</p>
       <div class="h-meter" role="progressbar" aria-label="점검을 마친 학생" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-      <p class="hint">지적이 남은 학생 ${left}명</p></div>`;
-    acts = `<button class="dt-btn dt-btn--primary" data-act="tab" data-k="check">점검 이어 하기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="tab" data-k="import">생기부 더 불러오기</button>`;
+      <p class="h-meta">점검을 마친 학생 <b class="num">${done}</b>명, 지적이 남은 학생 <b class="num">${left}</b>명</p>
+      <div class="row hero-acts"><button class="dt-btn dt-btn--primary" data-act="tab" data-k="check">점검 이어 하기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="tab" data-k="import">생기부 더 불러오기</button></div>`;
   } else {
-    acts = `<button class="dt-btn dt-btn--primary" data-act="tab" data-k="import">생기부 불러오기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="g-jump" data-to="guide-start">사용 안내 보기</button>`;
+    main = `<p class="lead">NEIS에서 내려받은 생기부 파일을 넣으면 금지어, 글자수, 띄어쓰기, 자주 틀리는 표현을 학생별로 찾아 주고 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
+      <div class="row hero-acts"><button class="dt-btn dt-btn--primary" data-act="tab" data-k="import">생기부 불러오기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="g-jump" data-to="guide-start">사용 안내 보기</button></div>
+      <p class="safe">${IC.lock}학생 자료는 이 컴퓨터의 브라우저에만 저장되고, 인터넷으로 보내지 않아요.</p>`;
   }
-  const feats = ['기재요령 금지어', '글자수와 byte', '띄어쓰기와 문장부호', '자주 틀리는 표현', '임원, 출결과 맞는지'];
   $('#tab-home').innerHTML = `<div class="page home">
-    <section class="card hero">
-      <h1>생기부 점검 도우미</h1>
-      <p class="lead">NEIS 생활기록부에서 내려받은 파일을 넣으면 고칠 곳을 학생별로 찾아 주고, 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
-      <ul class="hero-feats" aria-label="찾아 주는 것">${feats.map(f => `<li>${IC.tick}${f}</li>`).join('')}</ul>
-      ${stat}
-      <div class="row hero-acts">${acts}</div>
-      <p class="safe">${IC.lock}학생 자료는 이 컴퓨터의 브라우저에만 저장되고, 인터넷으로 보내지 않아요.</p>
-    </section>
-    ${guideHtml('start')}
-    ${guideHtml('notes')}
-    <section class="card faq" id="guide-faq" aria-labelledby="gh-faq">
-      <h2 id="gh-faq">자주 묻는 질문</h2>
-      ${FAQ.map(([q, a]) => `<details><summary>${q}${IC.down}</summary><p>${a}</p></details>`).join('')}
-    </section>
+    <section class="card hero"><h1>생기부 점검 도우미</h1>${main}</section>
+    ${guideCardHtml()}
   </div>`;
 }
 
@@ -5322,11 +5329,21 @@ function updateGuide(k, focusSel) {
     (f && !f.disabled ? f : $(`#guide-${k} .g-nav button:not([disabled])`))?.focus({ preventScroll: true });
   }
 }
+/* 사용 안내 카드의 탭을 바꾼다 (카드만 다시 그림) */
+function setGuideTab(t, focus) {
+  if (!GUIDE_TABS.some(([k]) => k === t)) return;
+  App.ui.guideTab = t;
+  const el = document.getElementById('guide');
+  if (el) el.outerHTML = guideCardHtml(); else render();
+  if (focus) document.getElementById('gt-' + t)?.focus({ preventScroll: true });
+}
+/* 'guide-start'처럼 안내 쪽 이름을 받아 그 탭을 열고 카드로 옮겨 간다 */
 function jumpTo(id) {
   const u = App.ui;
   if (u.tab !== 'home') { u.tab = 'home'; render(); }
-  const el = document.getElementById(id);
-  if (el) { el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.querySelector('h2')?.setAttribute('tabindex', '-1'); el.querySelector('h2')?.focus({ preventScroll: true }); }
+  setGuideTab(String(id).replace(/^guide-/, ''), false);
+  const el = document.getElementById('guide');
+  if (el) { el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); document.getElementById('gt-' + u.guideTab)?.focus({ preventScroll: true }); }
 }
 function stepGuide(k, d, focusSel) {
   const n = HOME_GUIDE[k].steps.length, G = App.ui.guide;
@@ -5341,6 +5358,7 @@ function homeAct(a, el) {
   switch (a) {
     case 'help': jumpTo('guide-start'); return true;
     case 'g-jump': jumpTo(el.dataset.to); return true;
+    case 'g-tab': setGuideTab(el.dataset.t, true); return true;
     case 'g-go': App.ui.guide[g] = +el.dataset.i; updateGuide(g, `[data-act="g-go"][data-i="${el.dataset.i}"]`); return true;
     case 'g-prev': stepGuide(g, -1, '[data-act="g-prev"]'); return true;
     case 'g-next': stepGuide(g, 1, '.g-nav button:last-child'); return true;
@@ -5360,6 +5378,13 @@ function homeAct(a, el) {
 /* 안내 묶음 안에 초점이 있을 때 ← → 로 단계를 넘긴다 */
 function homeKey(e, tgt) {
   if (App.ui.tab !== 'home' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return false;
+  // 사용 안내 탭 사이를 ← →로 옮긴다
+  if (tgt.matches('[role="tab"][data-act="g-tab"]')) {
+    e.preventDefault();
+    const ks = GUIDE_TABS.map(([k]) => k), i = ks.indexOf(App.ui.guideTab);
+    setGuideTab(ks[(i + (e.key === 'ArrowLeft' ? -1 : 1) + ks.length) % ks.length], true);
+    return true;
+  }
   const sec = tgt.closest('.hguide[data-g]');
   if (!sec || tgt.closest('input, textarea, select, details')) return false;
   e.preventDefault();
