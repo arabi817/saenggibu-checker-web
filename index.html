@@ -1355,7 +1355,7 @@ const RULE_LABELS = {
   'conj': '접속어', 'spelling': '자주 틀리는 표현', 'family': '부모 직업 암시', 'ending': '서술형 종결(~다.)', 'ending-period': '마침표 없음',
   'ending-noun': '명사형 종결 아님', 'newline': '줄바꿈', 'empty': '빈칸', 'dup': '학생 간 같은 문장', 'similar': '학생 간 비슷한 문장',
   'act-unknown': '활동표에 없는 활동', 'act-grade': '학년 활동표에 없는 활동', 'act-space': '활동 명칭 띄어쓰기', 'act-name': '활동 명칭 다름',
-  'act-date': '활동 날짜 다름', 'act-banned': '기재 금지 활동', 'act-future': '아직 하지 않은 활동', 'act-absent': '결석한 날의 활동',
+  'act-date': '활동 날짜 다름', 'act-banned': '기재 금지 활동', 'act-absent': '결석한 날의 활동',
   'act-nodate': '활동명 뒤 날짜 없음', 'act-count': '활동 개수 부족', 'act-semester': '한 학기 활동만', 'career-sem1': '1학년 1학기 진로활동',
   'career-hope': '진로희망분야', 'officer-extra': '명단에 없는 임원', 'officer-first': '임원 내용 맨 앞 아님', 'officer-role': '직책 표기',
   'officer-period': '임원 기간', 'officer-missing': '임원 내용 없음', 'personal-reason': '학적변동 사유 없음', 'att-days': '수업일수',
@@ -1368,7 +1368,7 @@ const RULE_LABELS = {
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
   'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
-  'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤', 'spacing-compound': '띄어쓰기: 한 낱말(끌어당기다, 밀어내다)',
+  'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤', 'spacing-compound': '띄어쓰기: 한 낱말(끌어당기다, 밀어내다)', 'spacing-josa': '띄어쓰기: 떨어진 조사, 낱말 조각(서 로)',
 };
 function ruleLabel(rule) {
   if (RULE_LABELS[rule]) return RULE_LABELS[rule];
@@ -1380,7 +1380,7 @@ function ruleLabel(rule) {
 const BASICS_SCHEMA = [
   { k: 'year', label: '학년도', type: 'number' },
   { k: 'schoolName', label: '학교 이름 (수정 요청서 제목)', type: 'text' },
-  { k: 'checkDate', label: '점검 기준일 (비우면 오늘)', type: 'date', help: '이 날짜보다 뒤의 활동이 적혀 있으면 아직 하지 않은 활동으로 알려요' },
+  { k: 'checkDate', label: '점검 기준일 (비우면 오늘)', type: 'date', help: '3학년 봉사 계획 중 이 날짜까지의 봉사가 빠졌는지 볼 때 써요' },
   { k: 'schoolDays', label: '수업일수', type: 'number' },
   { k: 'semesterSplit', label: '학기 구분 기준일 (이 날까지 1학기)', type: 'date' },
   { k: 'officerStart', label: '임원 시작일', type: 'date' },
@@ -1781,7 +1781,7 @@ function fieldsOf(st) {
   if (st.attendance) add({ fid: 'attendance', item: 'attendance', sub: '', label: '출결 특기사항', text: st.attendance.note || '', kind: 'note', limit: 'attendanceNote' });
   (st.awards || []).forEach((a, i) => add({ fid: 'awards#' + i, item: 'awards', sub: a.name, label: `수상명 ${a.date ? dotOf(a.date) : ''}`.trim(), text: a.name || '', kind: 'award', limit: 'awardName', ref: a }));
   if (st.auto) add({ fid: 'auto', item: 'auto', sub: '', label: itemLong('auto', st.grade), text: st.auto.text || '', kind: 'narr', limit: 'auto', wraps: st.auto.wraps });
-  if (st.club) add({ fid: 'club', item: 'club', sub: '', label: '동아리활동', text: st.club.text || '', kind: 'narr', limit: 'club', wraps: st.club.wraps, parts: st.club.parts });
+  if (st.club) add({ fid: 'club', item: 'club', sub: '', label: '동아리활동', text: st.club.text || '', kind: 'narr', limit: 'club', wraps: st.club.wraps, parts: st.club.parts || blankLineParts(st.club.text) });
   if (st.career) {
     if (st.career.hope != null) add({ fid: 'career#hope', item: 'career', sub: '진로희망', label: '진로희망분야', text: st.career.hope || '', kind: 'hope' });
     add({ fid: 'career', item: 'career', sub: '', label: '진로활동', text: st.career.text || '', kind: 'narr', limit: 'career', wraps: st.career.wraps });
@@ -1956,13 +1956,22 @@ function checkCommon(st, field, ctx) {
   /* 종결: 명사형 종결 + 마침표 */
   checkEnding(st, field, ctx);
 
-  /* 줄바꿈 */
+  /* 줄바꿈 (빈 줄은 NEIS에서 다른 기록을 이어 붙인 자리라 빼고, 기록 안의 줄바꿈만 본다) */
   if (/\n/.test(t.trim()) && field.src !== 'print') {
     const ranges = []; const re = /\n/g; let m; const tt = t.replace(/\s+$/, '');
-    while ((m = re.exec(tt))) ranges.push([m.index, m.index + 1]);
+    const seps = recordSeps(tt);
+    while ((m = re.exec(tt))) if (!seps.some(([s, e]) => m.index >= s && m.index < e)) ranges.push([m.index, m.index + 1]);
     const hard = field.item === 'auto' || field.item === 'career' || field.item === 'club';
-    ctx.add(st, field, { sev: hard ? 'error' : 'warn', rule: 'newline', reason: `줄바꿈 ${ranges.length}곳 (줄바꿈은 종이 매수만 늘려요)`, suggest: '줄바꿈 없이 한 문단으로', ranges, match: '⏎' });
+    if (ranges.length) ctx.add(st, field, { sev: hard ? 'error' : 'warn', rule: 'newline', reason: `줄바꿈 ${ranges.length}곳 (줄바꿈은 종이 매수만 늘려요)`, suggest: '줄바꿈 없이 한 문단으로', ranges, match: '⏎' });
   }
+}
+/* 빈 줄(줄바꿈 두 번 이상) 자리: NEIS 내려받기에서 한 칸에 기록 여럿을 이어 붙인 경계 */
+function recordSeps(t) { const out = []; const re = /\n[ \t]*\n\s*/g; let m; while ((m = re.exec(t || ''))) out.push([m.index, m.index + m[0].length]); return out; }
+function blankLineParts(t) {
+  t = t || ''; const seps = recordSeps(t.replace(/\s+$/, ''));
+  if (!seps.length) return undefined;
+  const parts = []; let s = 0; for (const [a, b] of seps) { parts.push([s, a]); s = b; } parts.push([s, t.length]);
+  return parts;
 }
 
 /* PDF에서 꺾인 줄을 이은 자리 근처인지 */
@@ -2008,12 +2017,17 @@ function checkDates(st, field, ctx) {
 function checkForbidden(st, field, ctx) {
   const { C } = ctx; const t = field.text;
   const hits = [];
+  // NEIS가 붙이는 동아리 종류 이름은 금지어가 아니다 (배구반 : 방과후학교스포츠클럽)
+  const allowed = []; ALLOWED_NAMES.lastIndex = 0; let am;
+  while ((am = ALLOWED_NAMES.exec(t))) allowed.push([am.index, am.index + am[0].length]);
   for (const fw of C.forb) {
     if (!fw.scope.has(field.item)) continue;
     fw.re.lastIndex = 0; let m;
     while ((m = fw.re.exec(t))) {
       if (!m[0]) { fw.re.lastIndex++; continue; }
-      hits.push({ s: m.index, e: m.index + m[0].length, fw, text: m[0] });
+      const s = m.index, e = m.index + m[0].length;
+      if (allowed.some(([a, b]) => a <= s && e <= b)) continue;
+      hits.push({ s, e, fw, text: m[0] });
     }
   }
   // 긴 것이 짧은 것을 덮으면 짧은 것은 뺀다 (과학탐구대회 ⊃ 대회)
@@ -2060,13 +2074,15 @@ function checkEnglish(st, field, ctx) {
   if (ranges.length) ctx.add(st, field, { sev: 'warn', rule: 'english', reason: `영문 표기 ${[...words].slice(0, 4).join(', ')}${words.size > 4 ? ' 등' : ''} (외국인 성명, 허용 약어 외에는 한글로)`, suggest: '한글로 바꾸기', ranges, match: [...words].join(',') });
 }
 
+const ALLOWED_NAMES = /방과\s*후\s*학교\s*스포츠\s*클럽/g;
 function checkEnding(st, field, ctx) {
   const t = field.text;
   const sents = splitSentences(t);
   if (!sents.length) return;
-  const last = sents[sents.length - 1];
-  const tt = t.replace(/\s+$/, '');
-  if (!tt.endsWith('.')) {
+  let tt = t.replace(/\s+$/, '');
+  // 동아리: 특기사항 없이 이름만 있는 기록 '(배구반 : 방과후학교스포츠클럽)'이 끝에 있으면 그 앞 기록의 끝을 본다
+  if (field.item === 'club') { let prev; do { prev = tt; tt = tt.replace(/(^|\.\s*)\([^()]{1,40}\)$/, '$1').replace(/\s+$/, ''); } while (tt !== prev); }
+  if (tt && !tt.endsWith('.')) {
     ctx.add(st, field, { sev: 'error', rule: 'ending-period', reason: '마침표로 끝나지 않아요', suggest: '명사형 종결(~함.) 뒤에 마침표', ranges: [[Math.max(0, tt.length - 1), tt.length]] });
   }
   for (const s of sents) {
@@ -2154,6 +2170,8 @@ function readActUnits(text, acts, grade, C) {
   return units;
 }
 
+/* 받침에 맞는 '이에요/예요' */
+function iyeyo(w) { const h = [...String(w)].reverse().find(isHangulChar); return h && finalOf(h) === 0 ? '예요' : '이에요'; }
 function checkActivities(st, field, ctx, which) {
   const { C } = ctx; const t = field.text; const g = st.grade;
   const acts = which === 'auto' ? C.autoActs : C.careerActs;
@@ -2206,7 +2224,15 @@ function checkActivities(st, field, ctx, which) {
       } else extra.length = 0;
     }
     if (!ok) {
-      ctx.add(st, field, { sev: sevOf('error'), rule: 'act-date', reason: tPrefix + `'${u.name}' 날짜가 활동표와 달라요`, suggest: fmtActDates(actDates), ranges: [[u.ps, u.pe]] });
+      // 틀린 날짜에 활동표로는 무슨 활동이 있었는지 알려 준다 (예: 5월 7일은 활동표에서 '사회정서교육'이에요)
+      const wrong = [...new Set((u.range || u.dates).filter(d => !actDates.includes(d)))];
+      const sameDay = [...C.autoActs, ...C.careerActs].filter(a => a.grades.has(g));
+      const notes = wrong.map(d => {
+        const names = [...new Set(sameDay.filter(a => a.dates.includes(d) && a.name !== u.name).map(a => a.name))];
+        const md = `${Math.floor(d / 100) % 100}월 ${d % 100}일`;
+        return names.length ? `${md}은 활동표에서 '${names.join("', '")}'${iyeyo(names[names.length - 1])}` : `${md}에는 활동표에 ${g}학년 활동이 없어요`;
+      });
+      ctx.add(st, field, { sev: sevOf('error'), rule: 'act-date', reason: tPrefix + `'${u.name}' 날짜가 활동표와 달라요${notes.length ? '. ' + notes.join(', ') : ''}`, suggest: fmtActDates(actDates), ranges: [[u.ps, u.pe]] });
     }
     const kindBan = sameGrade.some(a => a.kind === '기재 금지');
     if (kindBan) {
@@ -2216,9 +2242,7 @@ function checkActivities(st, field, ctx, which) {
     const used = ok ? (u.range ? actDates.filter(d => d >= u.range[0] && d <= u.range[1]) : u.dates.filter(d => actDates.includes(d))) : actDates.slice(0, 1);
     counted.push({ name: u.name, dates: used.length ? used : actDates.slice(0, 1), range: [u.s, u.pe] });
     for (const x of extra) { counted.push({ name: x.name, dates: x.dates, range: [x.s, u.pe] }); extraSpans.push([x.s, x.e]); }
-    // 아직 하지 않은 활동
-    const future = used.filter(d => d > C.checkDate);
-    if (ok && future.length) ctx.add(st, field, { sev: 'warn', rule: 'act-future', reason: `점검 기준일(${dotOf(C.checkDate)}) 뒤의 활동 '${u.name}(${dotOf(future[0])})'. 아직 하지 않은 활동이면 빼요`, ranges: [[u.s, u.pe]] });
+    // (점검 기준일 뒤 활동 검사는 뺌: 생기부는 1년 전체를 미리 쓰므로 뒤 날짜 활동이 정상이다)
     // 결석한 날의 활동
     for (const d of used) {
       const abs = ctx.absOn(st.h, d);
@@ -2636,6 +2660,8 @@ function checkTypos(st, field, ctx) {
     const re = new RegExp(`(${C.adv.map(escRe).join('|')})(?=[가-힣])`, 'g');
     add('warn', 'spacing-adv', '꾸며 주는 말 뒤는 띄어 써요 {n}곳 (열심히함 → 열심히 함)', '한 칸 띄우기', find(re).map(h => [h[0], h[1] + 1, h]), (h) => ({ s: h[2][1], e: h[2][1], rep: ' ' }));
   }
+  // 띄어쓰기: 혼자 떨어진 조사나 낱말 조각 (서 로 다른 → 서로 다른, 시간 에 → 시간에). '은', '이', '가', '도'는 낱말일 수 있어 넣지 않는다
+  add('warn', 'spacing-josa', '앞말에 붙여 써야 할 글자가 떨어져 있어요 {n}곳 (서 로 → 서로, 시간 에 → 시간에)', '앞말에 붙이기', find(/(?<=[가-힣]) (?:를|을|는|로|으로|에|에서|에게|의)(?=[\s,.]|$)/g), (h) => ({ s: h[0], e: h[0] + 1, rep: '' }));
   // 띄어쓰기: 사전에 한 낱말로 오른 말 (끌어 당기는 → 끌어당기는). '이끌어 내다', '-어 보다'처럼 띄어도 되는 말은 넣지 않는다
   // 찾은 자리는 '끌어 ' (뒤 공백까지). 색칠은 다음 글자까지, 고침은 그 공백 하나 지우기
   add('warn', 'spacing-compound', "한 낱말이라 붙여 써요 {n}곳 (끌어 당기는 → 끌어당기는)", '붙여 쓰기', find(COMPOUND_RE).map(h => [h[0], h[1] + 1, h]), (h) => ({ s: h[2][1] - 1, e: h[2][1], rep: '' }));
