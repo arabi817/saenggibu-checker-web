@@ -935,6 +935,187 @@ html:has(dialog[open]) { overflow: hidden; }
 
 #printArea { display: none; }
 
+/* ---------- 처음 화면 ---------- */
+.brand { border: 0; background: none; padding: 0; font: inherit; font-size: 0.9375rem; font-weight: var(--fw-semibold); cursor: pointer; border-radius: 4px; }
+.brand:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); max-width: 64rem; }
+.home .card + .card { margin-top: 0; }
+.home h2 { font-size: var(--fs-title-s); font-weight: var(--fw-semibold); color: var(--text-strong); }
+.hero { padding: var(--sp-6); }
+.hero h1 { font-size: var(--fs-title); letter-spacing: -0.4px; color: var(--text-strong); }
+.hero .lead { margin: var(--sp-2) 0 0; line-height: 1.65; max-width: 44rem; color: var(--text); }
+.hero-feats { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--text-muted); font-size: var(--fs-small); }
+.hero-feats li { display: inline-flex; align-items: center; gap: 6px; }
+.hero-feats svg.i { width: 16px; height: 16px; color: var(--positive); }
+.hero-stat { margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--fill-subtle); border-radius: var(--r-control); max-width: 36rem; }
+.hero-stat p { margin: 0; line-height: 1.6; }
+.h-meter { height: 6px; border-radius: 3px; background: var(--line); margin: var(--sp-2) 0; overflow: hidden; }
+.h-meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.hero-acts { margin-top: var(--sp-5); }
+.safe { display: flex; align-items: center; gap: 6px; margin: var(--sp-4) 0 0; font-size: var(--fs-small); color: var(--text-muted); }
+.safe svg.i { width: 16px; height: 16px; }
+
+.hguide { padding: var(--sp-5) var(--sp-6); scroll-margin-top: var(--sp-4); }
+.g-head { display: flex; align-items: baseline; gap: var(--sp-3); }
+.g-head h2:focus { outline: none; }
+.g-count { margin-left: auto; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.g-desc { margin: var(--sp-1) 0 0; color: var(--text-muted); line-height: 1.6; max-width: 44rem; }
+.home mark { color: var(--text-strong); }
+.g-steps { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.g-steps button {
+  display: inline-flex; align-items: center; gap: 6px; height: 2rem; padding: 0 var(--sp-3) 0 4px; border: 0; border-radius: var(--r-full);
+  background: var(--fill-subtle); color: var(--text-muted); font: inherit; font-size: var(--fs-small); cursor: pointer; white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.g-steps button:hover { color: var(--text-strong); }
+.g-steps .n { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.g-steps button[aria-current="step"] { background: var(--accent-weak); color: var(--accent-text); font-weight: var(--fw-semibold); }
+.g-steps button[aria-current="step"] .n { background: var(--accent); color: var(--on-accent); }
+.g-steps button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.g-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-6); margin-top: var(--sp-4); align-items: start; }
+.g-fig { background: var(--bg); border-radius: var(--r-card); padding: var(--sp-5); min-height: 19rem; display: grid; align-content: center; gap: var(--sp-2); }
+.g-body.is-quiz .g-fig { align-content: start; }
+.g-pic { margin: 0; }
+.g-cap { margin: 0; text-align: center; font-size: var(--fs-caption); color: var(--text-muted); }
+.g-text h3 { font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-strong); }
+.g-text p { margin: var(--sp-2) 0 0; line-height: 1.65; }
+.g-text .note { margin-top: var(--sp-3); font-size: var(--fs-small); }
+.g-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; counter-reset: g; display: grid; gap: var(--sp-2); }
+.g-list > li { counter-increment: g; position: relative; padding: 2px 6px 2px 2.375rem; margin: 0 -6px; border-radius: 8px; line-height: 1.6; transition: background var(--dur-fast) var(--ease); }
+.g-list > li.on { background: var(--accent-weak); color: var(--text-strong); }
+.g-list > li::before {
+  content: counter(g); position: absolute; left: 6px; top: 0.25rem; width: 1.375rem; height: 1.375rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-size: var(--fs-caption); font-weight: var(--fw-semibold);
+}
+.g-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: var(--sp-3) 0 0; font-size: var(--fs-small); line-height: 1.6; }
+.g-dl dd { margin: 0; }
+.g-nav { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); }
+
+/* 그림: 실제 화면을 흉내 낸 작은 모형 */
+.mock { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-control); overflow: hidden; font-size: var(--fs-caption); color: var(--text); box-shadow: var(--shadow-1); text-align: left; }
+.mock.neis .mock-bar { background: var(--info-weak); }
+.mock-bar { height: 1.75rem; display: flex; align-items: center; padding: 0 var(--sp-3); background: var(--fill-subtle); color: var(--text-muted); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mock-body { padding: var(--sp-3); display: grid; gap: var(--sp-2); }
+.mk-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mk-sel { display: inline-flex; align-items: center; gap: 2px; height: 1.625rem; padding: 0 4px 0 var(--sp-2); border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-bg); color: var(--text-strong); white-space: nowrap; }
+.mk-sel svg.i { width: 14px; height: 14px; color: var(--text-muted); }
+.mk-btn { display: inline-flex; align-items: center; height: 1.625rem; padding: 0 var(--sp-3); border-radius: 6px; background: var(--fill-subtle); color: var(--text-strong); font-weight: var(--fw-semibold); white-space: nowrap; }
+.mk-btn.weak { background: var(--accent-weak); color: var(--accent-text); }
+.mk-btn.pri { background: var(--accent); color: var(--on-accent); }
+.mk-title, .mk-ptitle { font-weight: var(--fw-semibold); color: var(--text-strong); }
+.mk-ptitle { text-align: center; margin-bottom: 4px; }
+.mk-list { display: grid; }
+.mk-li { display: grid; grid-template-columns: 2.6rem 3.4rem minmax(0, 1fr) 3.6rem; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); min-height: 1.5rem; }
+.mk-li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-li b { font-weight: var(--fw-semibold); color: var(--text-muted); }
+.mk-paper .mk-li { grid-template-columns: 2.2rem 3.2rem minmax(0, 1fr); }
+.mock:not(.neis) .mk-paper .mk-li { grid-template-columns: 6.2rem 4.4rem minmax(0, 1fr); }
+.ln { display: block; height: 6px; border-radius: 3px; background: var(--line-strong); opacity: 0.7; margin: 3px 0; }
+.ln.s { width: 55%; }
+.mk-tool { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.mk-ic { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; color: var(--text-strong); }
+.mk-ic svg.i { width: 15px; height: 15px; }
+.mk-split { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: var(--sp-2); align-items: start; }
+.mk-paper { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: var(--sp-2); }
+.mock.neis .mock-body { background: var(--fill-subtle); }
+.mk-menu { display: grid; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-2); }
+.mk-mh { padding: 2px 6px 4px; color: var(--text-muted); }
+.mk-mi { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 6px; border-radius: 4px; color: var(--text-strong); white-space: nowrap; }
+.mk-mi.on { background: var(--accent-weak); color: var(--accent-text); font-weight: var(--fw-semibold); }
+.mk-mi svg.i { width: 14px; height: 14px; }
+.mk-mi .no { color: var(--critical); font-size: var(--fs-caption); }
+.mk-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); border-bottom: 1px solid var(--line); padding: 4px 0 8px; color: var(--text-muted); white-space: nowrap; }
+.mk-tabs .hot { padding: 1px 6px; margin-right: 8px; }
+.mk-tabs .on { color: var(--text-strong); font-weight: var(--fw-semibold); }
+.mk-drop { display: grid; justify-items: center; gap: 4px; padding: var(--sp-3); border: 1.5px dashed var(--line-strong); border-radius: 8px; color: var(--text-muted); width: 100%; text-align: center; }
+.mk-file { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-full); background: var(--fill-subtle); color: var(--text-strong); white-space: nowrap; }
+.mk-file svg.i { width: 14px; height: 14px; }
+.mk-two { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: var(--sp-2); }
+.mk-side { display: grid; align-content: start; gap: 2px; border-right: 1px solid var(--line); padding-right: 6px; }
+.mk-cls { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 4px; width: 100%; }
+.mk-cls.on { background: var(--fill-subtle); box-shadow: inset 2px 0 0 var(--text-strong); font-weight: var(--fw-semibold); color: var(--text-strong); }
+.mk-cls b { color: var(--warning); font-weight: var(--fw-semibold); }
+.mk-two .mk-li { grid-template-columns: 2.8rem 3.2rem minmax(0, 1fr) 3.8rem; }
+.mk-ch { display: flex; align-items: center; gap: 6px; color: var(--text-strong); }
+.mk-box { background: var(--fill-subtle); border-radius: 6px; padding: var(--sp-2) var(--sp-3); line-height: 1.6; color: var(--text-strong); }
+.mk-sub { font-weight: var(--fw-semibold); color: var(--text-muted); margin-bottom: 2px; }
+.mk-why { display: flex; align-items: center; gap: 6px; padding: 2px 4px; width: 100%; line-height: 1.5; }
+.mk-why .sev-warn, .mk-why .sev-error { flex: none; }
+.mk-fix { display: flex; align-items: center; gap: 6px; padding: 6px var(--sp-2); border-radius: 6px; background: var(--positive-weak); color: var(--text-strong); font-weight: var(--fw-semibold); }
+.mk-eye { display: inline-grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 6px; color: var(--text-muted); }
+.mk-eye svg.i { width: 15px; height: 15px; }
+.mk-pop { position: relative; display: inline-grid; justify-items: end; }
+.mk-pop .mk-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 1; min-width: 6.5rem; }
+.mock:has(.mk-pop) .mock-body { padding-bottom: 6.5rem; }
+.mock:has(.mk-pop) .mk-box, .mock:has(.mk-pop) .mk-why { margin-right: 7.5rem; width: auto; }
+.mk-cell { line-height: 1.6; color: var(--text-strong); }
+.mk-break { position: relative; text-align: center; margin: 2px 0; }
+.mk-break::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--warning); }
+.mk-break span { position: relative; padding: 0 var(--sp-2); background: var(--fill-subtle); color: var(--warning); font-weight: var(--fw-semibold); }
+.mk-auto { display: block; position: relative; margin: 4px 0; padding: 6px var(--sp-2) 6px; border: 1.5px dashed var(--info); border-radius: 6px; line-height: 1.55; }
+.mk-auto em { display: block; font-style: normal; font-size: var(--fs-caption); color: var(--info); font-weight: var(--fw-semibold); margin-top: 2px; }
+.g-fig .mock + .mock { margin-top: var(--sp-2); }
+
+/* 눌러 보는 곳 */
+.hot { position: relative; display: inline-flex; border-radius: 8px; outline: 2px solid var(--accent); outline-offset: 2px; cursor: pointer; }
+.hot.blk { display: flex; width: 100%; }
+.hot.blk > * { flex: 1 1 auto; min-width: 0; }
+.mk-row > .hot { margin-right: 12px; }
+.mk-row > .hot:last-child { margin-right: 6px; }
+.hot:hover, .hot.on { outline-width: 3px; }
+.hot.on { background: var(--accent-weak); }
+.hot > .mk-btn, .hot > .mk-ic { height: 1.875rem; font-size: var(--fs-small); }
+.hot-n {
+  position: absolute; top: -0.75rem; right: -0.75rem; z-index: 2; width: 1.375rem; height: 1.375rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-size: var(--fs-caption); font-weight: var(--fw-semibold); box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* 금지어 연습 */
+.quiz { display: grid; gap: var(--sp-2); }
+.qz { background: var(--surface); border-radius: var(--r-control); padding: var(--sp-3); }
+.qz-s { margin: 0; line-height: 1.6; color: var(--text-strong); }
+.qz-a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--sp-2); }
+.qz-ok { background: var(--positive-weak); color: var(--positive); box-shadow: inset 0 0 0 1.5px var(--positive); }
+.qz-no { background: var(--warning-weak); color: var(--warning); box-shadow: inset 0 0 0 1.5px var(--warning); }
+.qz-r { display: flex; align-items: flex-start; gap: 4px; flex: 1 1 100%; font-size: var(--fs-small); line-height: 1.5; margin-top: 2px; }
+.qz-r b { font-weight: var(--fw-semibold); }
+.qz-r svg.i { width: 16px; height: 16px; margin-top: 2px; }
+.qz-r.ok svg.i { color: var(--positive); }
+.qz-r.no svg.i { color: var(--warning); }
+.qz-sum { margin: var(--sp-1) 0 0; font-size: var(--fs-small); color: var(--text-muted); min-height: 1.5em; }
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+
+/* 자주 묻는 질문 */
+.faq { padding: var(--sp-5) var(--sp-6); scroll-margin-top: var(--sp-4); }
+.faq h2:focus { outline: none; }
+.faq details { border-top: 1px solid var(--line); }
+.faq h2 + details { margin-top: var(--sp-3); }
+.faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 2.75rem; cursor: pointer; font-weight: var(--fw-semibold); color: var(--text-strong); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg.i { color: var(--text-muted); transition: transform var(--dur-fast) var(--ease); }
+.faq details[open] summary svg.i { transform: rotate(180deg); }
+.faq summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.faq details p { margin: 0 0 var(--sp-3); line-height: 1.65; color: var(--text); max-width: 46rem; }
+
+@media (max-width: 899px) {
+  .g-body { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .g-fig { min-height: 0; padding: var(--sp-4); }
+}
+@media (max-width: 743px) {
+  .hero, .hguide, .faq { padding: var(--sp-4); }
+  .g-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--sp-4)); padding-right: var(--sp-4); }
+  .g-fig { padding: var(--sp-3); }
+  .mk-split { grid-template-columns: minmax(0, 1fr); }
+  .mock:has(.mk-pop) .mk-box, .mock:has(.mk-pop) .mk-why { margin-right: 0; }
+  .mock:has(.mk-pop) .mock-body { padding-bottom: 7rem; }
+}
+@media (pointer: coarse) {
+  .g-steps button { height: 2.75rem; }
+  .hero-acts .dt-btn, .g-nav .dt-btn, .qz-a .dt-btn { height: 2.75rem; }
+  .brand { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .g-steps button, .g-list > li, .faq summary svg.i { transition: none; } }
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1023px) {
   body { overflow: auto; }
@@ -955,6 +1136,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .tabs button { flex-direction: column; justify-content: center; gap: 2px; font-size: var(--fs-caption); height: 100%; }
   .tabs button svg { display: block; width: 22px; height: 22px; }
   .tabs button[aria-selected="true"]::after { display: none; }
+  #tabbtn-home { display: none; }   /* 휴대폰 아래 탭은 5개까지: 처음 화면은 왼쪽 위 이름으로 */
   main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
   .filters input[type="search"] { width: 100%; }
   .mhead, .filters, .detail { padding-left: var(--page-x); padding-right: var(--page-x); }
@@ -984,11 +1166,12 @@ html:has(dialog[open]) { overflow: hidden; }
 </head>
 <body>
 <header class="appbar">
-  <span class="brand">생기부 점검</span>
+  <button class="brand" data-act="tab" data-k="home" title="처음 화면으로">생기부 점검</button>
   <nav class="tabs" id="tabs" role="tablist" aria-label="주요 메뉴"></nav>
-  <div class="appbar-right"><span id="saveState" class="muted" aria-live="polite"></span><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="backup">백업</button></div>
+  <div class="appbar-right"><span id="saveState" class="muted" aria-live="polite"></span><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="help">도움말</button><button class="dt-btn dt-btn--ghost dt-btn--s" data-act="backup">백업</button></div>
 </header>
 <main>
+  <section id="tab-home" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-home" hidden></section>
   <section id="tab-check" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-check"></section>
   <section id="tab-import" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-import" hidden></section>
   <section id="tab-refs" class="tabpane" role="tabpanel" aria-labelledby="tabbtn-refs" hidden></section>
@@ -3744,6 +3927,14 @@ function rv(h) { const r = App.state.review; if (!r[h]) r[h] = { st: {}, ck: {},
 function itemsOf(st) { return ITEM_KEYS.filter(k => st[k] !== undefined); }
 function statusOf(h, item) { const r = App.state.review[h]; return (r && r.st[item]) || 'none'; }
 function setStatus(h, item, s) { rv(h).st[item] = s; }
+/* 선생님이 지적을 읽고 '이상 없음'으로 고른 항목은 그때 본 지적(key)을 적어 둔다.
+   다시 검사해도 같은 지적뿐이면 '이상 없음'을 지키고, 새 지적이 생기면 다시 '지적 있음'으로 바꾼다. */
+function itemFindingKeys(h, item) { return (App.res.byH.get(h) || []).filter(f => f.item === item && f.sev !== 'manual').map(f => f.key); }
+function setAck(h, item, on) {
+  const r = rv(h);
+  if (on) { r.ack = r.ack || {}; r.ack[item] = itemFindingKeys(h, item); }
+  else if (r.ack) delete r.ack[item];
+}
 function syncStatuses() {
   const S = App.state;
   for (const st of Object.values(S.students)) {
@@ -3751,6 +3942,10 @@ function syncStatuses() {
     for (const it of itemsOf(st)) {
       const has = fs.some(f => f.item === it && f.sev !== 'manual');
       const cur = statusOf(st.h, it);
+      if (has && cur === 'ok') {
+        const ack = new Set(((S.review[st.h] || {}).ack || {})[it] || []);
+        if (itemFindingKeys(st.h, it).every(k => ack.has(k))) continue;
+      }
       if (has && (cur === 'none' || cur === 'ok')) setStatus(st.h, it, 'flag');
       if (!has && cur === 'flag') setStatus(st.h, it, 'none');
     }
@@ -3837,7 +4032,8 @@ function render() {
   const key = [t, u.h || '', u.view, u.g, u.c, t === 'rules' ? App.rset.sec : ''].join('|');
   const same = key === _mainKey; _mainKey = key;
   keepScroll(() => {
-    if (t === 'check') renderCheck();
+    if (t === 'home') renderHome();
+    else if (t === 'check') renderCheck();
     else if (t === 'import') renderImport();
     else if (t === 'refs') renderRefs();
     else if (t === 'report') renderReport();
@@ -4516,6 +4712,7 @@ function onClick(e) {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, u = App.ui, S = App.state;
   if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button') || el.tagName === 'TEXTAREA') return;
+  if (homeAct(a, el)) return;
   switch (a) {
     case 'tab': u.tab = el.dataset.k; render(); $('#tabbtn-' + u.tab)?.focus(); break;
     case 'grade': u.g = +el.dataset.g; u.c = null; u.h = null; u.view = 'list'; u.limit = 300; render(); break;
@@ -4573,7 +4770,7 @@ function onChange(e) {
   switch (a) {
     case 'item': u.item = el.value; u.limit = 300; render(); break;
     case 'status-f': u.status = el.value; render(); break;
-    case 'status': setStatus(el.dataset.h, el.dataset.item, el.value); save(); keepScroll(() => renderCheck()); break;
+    case 'status': setStatus(el.dataset.h, el.dataset.item, el.value); setAck(el.dataset.h, el.dataset.item, el.value === 'ok'); save(); keepScroll(() => renderCheck()); break;
     case 'ck': { const r = rv(el.dataset.h); if (el.checked) r.ck[el.dataset.key] = 1; else delete r.ck[el.dataset.key]; save(); break; }
     case 'imp-file': handlePrintFiles([...el.files]); el.value = ''; break;
     case 'tb-file': tableFile(el.files[0]); el.value = ''; break;
@@ -4632,6 +4829,7 @@ function onKey(e) {
   const tgt = e.target instanceof Element ? e.target : document.body;
   if (e.key === 'Enter' && tgt.matches('tr[data-act="row"]')) { tgt.click(); }
   if (e.key === 'Enter' && tgt.matches('input[data-act="pv-h"]')) { e.preventDefault(); tgt.blur(); }
+  if (homeKey(e, tgt)) return;
   // 학생 상세 단축키: Esc 목록으로, ← → 이전 다음 학생 (글을 쓰는 중이거나 창이 열려 있으면 쓰지 않음)
   const u = App.ui;
   if (u.tab !== 'check' || !u.h || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -4751,7 +4949,6 @@ async function resetSection(sec) {
 function init() {
   App.state = loadState();
   runAll();
-  if (!Object.keys(App.state.students).length) App.ui.tab = 'import';
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
@@ -4768,6 +4965,291 @@ function init() {
   render();
 }
 document.addEventListener('DOMContentLoaded', init);
+
+/* ===== home.js ===== */
+/* =====================================================================
+   처음 화면: 앱 소개, 지금 상태, 그림으로 보는 사용 안내, 결과를 볼 때 알아 둘 점, 자주 묻는 질문
+   그림은 실제 화면을 흉내 낸 작은 HTML 모형이에요(가상 이름만 씀, 다크 모드를 따름).
+   ===================================================================== */
+IC.home = svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>');
+IC.help = svg('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><path d="M12 17h.01"/>');
+IC.lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
+IC.tick = svg('<path d="m5 12 5 5 9-10"/>');
+IC.save = svg('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>');
+IC.print = svg('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>');
+
+TABS.unshift({ k: 'home', label: '처음 화면', ic: IC.home });
+App.ui.tab = 'home';
+App.ui.guide = { start: 0, notes: 0 };
+App.ui.quiz = {};
+
+/* ---------- 그림 조각 ---------- */
+const mk = {
+  win: (title, body, cls) => `<div class="mock ${cls || ''}"><div class="mock-bar">${title}</div><div class="mock-body">${body}</div></div>`,
+  // 눌러 보는 곳: 번호 표시와 함께 테두리. 누르면 오른쪽 설명의 같은 번호를 표시하고, 마지막 번호는 다음 단계로 (마우스 지름길, 키보드는 아래 단추)
+  hot: (n, inner, blk) => `<span class="hot${blk ? ' blk' : ''}" data-act="g-hot" data-n="${n}">${inner}<span class="hot-n">${n}</span></span>`,
+  sel: (t) => `<span class="mk-sel">${t}${IC.down}</span>`,
+  btn: (t, cls) => `<span class="mk-btn ${cls || ''}">${t}</span>`,
+  lines: (n) => [...Array(n)].map((_, i) => `<i class="ln${i === n - 1 ? ' s' : ''}"></i>`).join(''),
+};
+const mkRows = (rows) => `<div class="mk-list">${rows.map(r => `<div class="mk-li">${r.map((c, i) => `<span class="c${i}">${c}</span>`).join('')}</div>`).join('')}</div>`;
+const mkSheet = (title) => `<div class="mk-paper"><div class="mk-ptitle">${title}</div>${mkRows([
+  ['<b>번호</b>', '<b>성명</b>', '<b>세부능력 및 특기사항</b>'],
+  ['1', '홍길동', mk.lines(2)], ['2', '김철수', mk.lines(2)], ['3', '이영희', mk.lines(2)],
+])}</div>`;
+
+/* ---------- 안내 내용 ---------- */
+const HOME_GUIDE = {
+  start: {
+    title: '처음 쓰는 법',
+    desc: 'NEIS에서 파일을 내려받아 이 앱에 넣고, 지적을 확인해 담임 선생님께 알리기까지 6단계예요.',
+    after: { to: 'guide-notes', label: '알아 둘 점 보기' },
+    steps: [
+      {
+        short: 'NEIS 출력', title: 'NEIS에서 반별 보고서 출력하기',
+        alt: 'NEIS 보고서 화면 그림. 학년과 반을 고르는 칸 옆에 조회와 출력 단추가 있어요.',
+        fig: () => mk.win('NEIS 보고서 조회 화면', `<div class="mk-row">${mk.sel('3학년')}${mk.sel('1반')}<span class="spacer"></span>${mk.hot(1, mk.btn('조회'))}${mk.hot(2, mk.btn('출력', 'pri'))}</div>
+          <div class="mk-title">반별 세부능력 및 특기사항</div>${mkRows([['<b>번호</b>', '<b>성명</b>', '<b>과목</b>', '<b>특기사항</b>'], ['1', '홍길동', '과학', mk.lines(1)], ['2', '김철수', '과학', mk.lines(1)], ['3', '이영희', '과학', mk.lines(1)]])}`, 'neis'),
+        body: `<p>NEIS에서 점검할 보고서를 반 단위로 조회한 뒤 출력 화면을 열어요.</p>
+          <ol class="g-list"><li>학년과 반을 고르고 [조회]를 눌러요.</li><li>[출력]을 눌러 출력 화면을 열어요.</li></ol>
+          <div class="note">${IC.info}<div>읽을 수 있는 보고서: <b>반별 세부능력 및 특기사항</b>, <b>반별 창의적 체험활동</b>, 과목세특 내려받기(CSV)</div></div>`,
+      },
+      {
+        short: 'XLS 저장', title: '저장 단추에서 XLS로 내려받기',
+        alt: 'NEIS 출력 화면 그림. 위쪽 저장 단추를 누르면 저장 형식 목록이 열리고 그중 XLS를 골라요.',
+        fig: () => mk.win('NEIS 출력 화면', `<div class="mk-row mk-tool"><span class="mk-ic">${IC.print}인쇄</span>${mk.hot(1, `<span class="mk-ic">${IC.save}저장</span>`)}<span class="spacer"></span><span class="muted">1 / 3쪽</span></div>
+          <div class="mk-split">${mkSheet('3학년 1반')}<div class="mk-menu"><div class="mk-mh">저장 형식</div><div class="mk-mi">PDF <span class="no">안 읽힘</span></div><div class="mk-mi">HWP</div>${mk.hot(2, `<div class="mk-mi on">XLS${IC.tick}</div>`, true)}<div class="mk-mi">DOC <span class="no">안 읽힘</span></div></div></div>`, 'neis'),
+        body: `<ol class="g-list"><li>출력 화면 위쪽의 [저장]을 눌러요.</li><li>파일 형식에서 <b>XLS</b>를 골라 내려받아요.</li></ol>
+          <div class="note warn">${IC.alert}<div>PDF는 글자가 그림으로 저장돼 읽을 수 없어요. 워드(DOC)도 읽을 수 없어요. 한글(HWP)은 읽을 수 있어요.</div></div>`,
+      },
+      {
+        short: '불러오기', title: '[불러오기]에 파일 넣기',
+        alt: '이 앱의 불러오기 화면 그림. 점선 칸에 파일을 끌어다 놓고, 미리 보기 아래 넣고 검사하기 단추를 눌러요.',
+        fig: () => mk.win('생기부 점검 도우미', `<div class="mk-tabs"><span>처음 화면</span><span>점검</span>${mk.hot(1, '<span class="on">불러오기</span>')}<span>기준 자료</span><span>수정 요청서</span></div>
+          ${mk.hot(2, `<div class="mk-drop">${IC.file}<div>파일을 여기에 끌어다 놓거나</div>${mk.btn('파일 고르기', 'weak')}</div>`, true)}
+          <div class="mk-row"><span class="mk-file">${IC.file}3학년 1반 세특.xlsx</span><span class="mk-file">${IC.file}3학년 1반 창체.xlsx</span><span class="spacer"></span>${mk.hot(3, mk.btn('학생 25명 자료 넣고 검사하기', 'pri'))}</div>`),
+        body: `<ol class="g-list"><li>이 앱의 [불러오기]를 열어요.</li><li>내려받은 파일을 점선 칸에 끌어다 놓거나 [파일 고르기]로 골라요.</li><li>미리 보기를 확인하고 [학생 ○명 자료 넣고 검사하기]를 눌러요.</li></ol>
+          <p>여러 반, 여러 보고서를 한 번에 넣어도 돼요. 고친 뒤 같은 반을 다시 넣으면 다시 검사해서 해결된 지적 수를 알려 줘요.</p>`,
+      },
+      {
+        short: '점검', title: '[점검]에서 지적 살펴보기',
+        alt: '점검 화면 그림. 왼쪽에 반 목록, 오른쪽에 학생별 지적 목록이 있고 줄을 누르면 학생 화면이 열려요.',
+        fig: () => mk.win('점검', `<div class="mk-two"><div class="mk-side">${mk.hot(1, '<div class="mk-cls on">1반<b>12</b></div>', true)}<div class="mk-cls">2반<b>8</b></div><div class="mk-cls">3반<b>5</b></div></div>
+          <div>${mkRows([['<b>학번</b>', '<b>이름</b>', '<b>항목</b>', '<b>단계</b>']])}${mk.hot(2, mkRows([['30101', '홍길동', '세특 과학', '<span class="sev-warn">경고</span>']]), true)}${mkRows([['30102', '김철수', '자율', '<span class="sev-error">오류</span>'], ['30103', '이영희', '동아리', '<span class="sev-manual">수동 확인</span>']])}</div></div>`),
+        body: `<ol class="g-list"><li>왼쪽에서 반을 고르면 그 반의 지적 목록이 나와요.</li><li>줄을 누르면 그 학생의 생기부 전체와 지적 이유가 열려요.</li></ol>
+          <dl class="g-dl"><dt><span class="sev-error">오류</span></dt><dd>기재할 수 없는 내용이에요. 꼭 고쳐요.</dd><dt><span class="sev-warn">경고</span></dt><dd>틀렸을 수 있어요. 읽어 보고 판단해요.</dd><dt><span class="sev-manual">수동 확인</span></dt><dd>앱이 판단할 수 없어 사람이 확인해요.</dd></dl>`,
+      },
+      {
+        short: '학생 화면', title: '학생 화면에서 확인하고 상태 고르기',
+        alt: '학생 화면 그림. 색칠한 낱말 아래에 지적 이유가 있고, 항목 오른쪽 위에서 점검 상태를 골라요.',
+        fig: () => mk.win('30101 홍길동', `<div class="mk-ch"><b>세부능력 및 특기사항</b><span class="spacer"></span>${mk.hot(2, mk.sel('지적 있음'))}</div>
+          <div class="mk-box"><div class="mk-sub">과학</div>모둠 실험에서 역할을 나누고 <mark class="hl-warn">리더쉽</mark>을 발휘하여 결과를 정리함.</div>
+          ${mk.hot(1, `<div class="mk-why"><span class="sev-warn">경고</span><span>자주 틀리는 표현이에요. 바꿀 말: 리더십</span></div>`, true)}
+          <div class="mk-fix"><span>자동으로 고친 글 보기 (1곳)</span><span class="spacer"></span>${mk.btn('고친 글 복사하기', 'weak')}</div>`),
+        body: `<ol class="g-list"><li>색칠한 곳에 마우스를 올리면 이유가 보여요. 이유는 항목 아래에도 있어요.</li><li>읽어 본 뒤 항목마다 점검 상태를 골라요: 이상 없음, 지적 있음, 수정 요청함, 수정 확인.</li></ol>
+          <p>띄어쓰기, 틀린 표현은 [자동으로 고친 글 보기]에서 고친 글을 복사할 수 있어요. 키보드 ← →로 이전, 다음 학생으로 넘어가요.</p>`,
+      },
+      {
+        short: '요청서', title: '[수정 요청서]로 담임 선생님께 알리기',
+        alt: '수정 요청서 화면 그림. 메신저용 글 복사하기 단추와 요청서 인쇄하기 단추가 있어요.',
+        fig: () => mk.win('수정 요청서', `<div class="mk-row">${mk.sel('3학년')}${mk.sel('1반')}<span class="spacer"></span>${mk.hot(1, mk.btn('메신저용 글 복사하기', 'weak'))}${mk.hot(2, mk.btn('1반 요청서 인쇄하기', 'pri'))}</div>
+          <div class="mk-paper"><div class="mk-ptitle">3학년 1반 생기부 수정 요청</div>${mkRows([['<b>학번</b>', '<b>항목</b>', '<b>고칠 내용</b>'], ['30101 홍길동', '세특 과학', '리더쉽 → 리더십'], ['30102 김철수', '자율', '방과후학교 활동은 기재할 수 없음']])}</div>`),
+        body: `<ol class="g-list"><li>[메신저용 글 복사하기]로 메신저에 붙여 넣을 글을 복사하거나</li><li>[요청서 인쇄하기]로 반별 요청서를 인쇄해요.</li></ol>
+          <p>점검 상태를 '이상 없음', '수정 확인'으로 고른 항목은 요청서에서 빠져요.</p>`,
+      },
+    ],
+  },
+  notes: {
+    title: '결과를 볼 때 알아 둘 점',
+    desc: '앱은 낱말과 글 모양으로 찾기 때문에 괜찮은 글을 지적하기도 해요. 지적이 보이면 원문을 읽고 판단해 주세요.',
+    after: { to: 'guide-faq', label: '자주 묻는 질문 보기' },
+    steps: [
+      {
+        short: '금지어', title: '금지어는 앞뒤 문맥을 읽고 판단해요',
+        quiz: true,
+        body: `<p><b>병원, 유학, 논문, 방과후학교, 해외, 영재</b> 같은 낱말은 쓰면 안 되는 경우가 많아 지적해요. 하지만 같은 낱말도 뜻이 다르면 괜찮아요.</p>
+          <p>예시 문장마다 고쳐야 할지 골라 보세요.</p>
+          <div class="note">${IC.info}<div>문맥상 상관없으면 무시해요. 그 항목의 점검 상태를 '이상 없음'으로 바꾸면 요청서에서 빠져요.</div></div>`,
+      },
+      {
+        short: '띄어쓰기', title: '띄어쓰기 지적은 NEIS 원문과 비교해요',
+        alt: 'NEIS 출력에서 쪽이 넘어가며 한 문장이 두 줄로 나뉜 그림과, 그 자리에 띄어쓰기 지적이 생긴 점검 결과 그림.',
+        fig: () => `${mk.win('NEIS 출력 화면', `<div class="mk-paper"><div class="mk-cell">…수레의 속력을 바꾸며 물체의 운동 에너지</div></div><div class="mk-break"><span>여기서 쪽이 넘어감</span></div><div class="mk-paper"><div class="mk-cell">를 측정하는 실험을 설계함.</div></div>`, 'neis')}
+          ${mk.win('점검 결과', `<div class="mk-box">…물체의 운동 에너지 <mark class="hl-warn">를</mark> 측정하는 실험을…</div><div class="mk-why"><span class="sev-warn">경고</span><span>앞말에 붙여 써야 할 글자가 떨어져 있어요</span></div>`)}`,
+        body: `<p>NEIS는 쪽이 넘어가면 한 칸의 글을 두 줄로 나눠 찍어요. 그 경계에서 낱말이 갈라져 '에너지 를'처럼 띄어 쓴 것으로 보일 수 있어요.</p>
+          <p>엑셀, 한글 파일은 앱이 원래대로 이어 붙이지만, 캡처해서 옮긴 글이나 처음 보는 모양의 보고서에서는 이런 지적이 남을 수 있어요.</p>
+          <div class="note">${IC.info}<div>NEIS 입력 화면에서 붙어 있으면 지적을 무시해요.</div></div>`,
+      },
+      {
+        short: 'NEIS가 넣는 글', title: 'NEIS가 넣어 주는 글은 그대로 둬요',
+        alt: '세특 칸 끝에 NEIS가 넣은 영재교육 이수 문장과, 동아리 칸의 동아리 이름표 그림.',
+        fig: () => `${mk.win('세부능력 및 특기사항', `<div class="mk-box"><div class="mk-sub">과학</div>${mk.lines(2)}<span class="mk-auto">○○영재교육원에서 3학년 과정 과학영역(110시간) 110시간을 이수함.<em>NEIS가 넣은 글</em></span></div>`)}
+          ${mk.win('동아리활동', `<div class="mk-box"><span class="mk-auto">(배구반 : 방과후학교스포츠클럽)<em>NEIS가 넣은 글</em></span>${mk.lines(2)}</div>`)}`,
+        body: `<p>세특 칸의 영재교육 이수 문장, 동아리 이름표처럼 NEIS가 자동으로 넣는 글은 선생님이 고칠 수 없어요.</p>
+          <p>앱이 알아서 빼고 검사하지만, 모양이 조금 다르면 '영재', '방과후학교' 금지어로 지적될 수 있어요. 이때는 무시해요.</p>`,
+      },
+      {
+        short: '낱말 세기', title: '활동 수, 활동 낱말 검사는 내용으로 판단해요',
+        alt: '점검 결과 그림. 활동 낱말을 찾지 못했다는 경고와 활동을 1개만 적었다는 경고가 있어요.',
+        fig: () => mk.win('점검 결과', `<div class="mk-box"><div class="mk-sub">음악</div>곡의 분위기를 살려 섬세하게 표현하는 능력이 돋보임.</div>
+          <div class="mk-why"><span class="sev-warn">경고</span><span>세특에 무엇을 했는지 나타내는 활동 낱말을 찾지 못했어요</span></div>
+          <div class="mk-why"><span class="sev-warn">경고</span><span>자율자치활동에 있는 활동을 1개만 적었어요. 서로 다른 활동을 2개 이상 적어야 해요</span></div>`),
+        body: `<p>앱은 '탐구, 발표, 실험, 경기' 같은 낱말과 날짜 괄호를 세어 판단해요. 실제로 활동을 적었는데 낱말이 달라 지적될 수 있어요.</p>
+          <p>자주 틀리는 표현도 고유한 이름이면 맞는 말일 수 있어요. 예를 들어 악기 이름 '모듬북'은 그대로 써요.</p>`,
+      },
+      {
+        short: '넘기는 법', title: '괜찮은 지적은 이렇게 넘겨요',
+        alt: '학생 화면 그림. 점검 상태 목록에서 이상 없음을 고르는 모습과, 지적 옆 눈 모양 단추.',
+        fig: () => mk.win('30101 홍길동', `<div class="mk-ch"><b>세부능력 및 특기사항</b><span class="spacer"></span><span class="mk-pop">${mk.sel('지적 있음')}<span class="mk-menu"><span class="mk-mi">미점검</span>${mk.hot(1, '<span class="mk-mi on">이상 없음</span>', true)}<span class="mk-mi">지적 있음</span><span class="mk-mi">수정 요청함</span><span class="mk-mi">수정 확인</span></span></span></div>
+          <div class="mk-box"><div class="mk-sub">사회</div>조선 시대 <mark class="hl-warn">유학</mark> 사상의 특징을 조사하여 발표함.</div>
+          <div class="mk-why"><span class="sev-warn">경고</span><span>학생의 해외 활동이면 기재할 수 없음</span><span class="spacer"></span>${mk.hot(2, `<span class="mk-eye">${IC.eyeOff}</span>`)}</div>`),
+        body: `<ol class="g-list"><li>그 항목의 점검 상태를 <b>이상 없음</b>으로 바꿔요. 요청서에서 빠지고, 다시 검사해도 같은 지적이면 그대로 이상 없음이에요. 새 지적이 생기면 다시 '지적 있음'이 돼요.</li>
+          <li>같은 종류의 지적을 아예 안 보려면 지적 옆 눈 단추로 숨겨요. [점검]의 [검사 종류]에서 다시 켤 수 있어요.</li></ol>
+          <div class="note warn">${IC.alert}<div>지적이 없다고 모두 맞는 것은 아니에요. 마지막에는 NEIS 맞춤법 검사와 학교 점검 기준으로 한 번 더 확인해요.</div></div>`,
+      },
+    ],
+  },
+};
+
+/* 금지어 문맥 연습: 고칠지(fix) 그대로 둘지(keep) */
+const QUIZ = [
+  { s: '조선 시대 <mark class="hl-warn">유학</mark> 사상의 특징을 조사하여 발표함.', a: 'keep', why: "학문인 유학(儒學)이에요. 해외 유학이 아니라 괜찮아요." },
+  { s: '방학 동안 미국 <mark class="hl-warn">유학</mark> 캠프에 참여한 경험을 소개함.', a: 'fix', why: '학생의 해외 활동은 기재할 수 없어요.' },
+  { s: '과학 잡지의 <mark class="hl-warn">논문</mark>을 읽고 핵심 내용을 요약함.', a: 'keep', why: '읽은 자료는 괜찮아요. 학생이 쓴 논문이면 고쳐요.' },
+  { s: '동물<mark class="hl-warn">병원</mark>에서 일하는 수의사를 꿈꾸며 관련 직업을 조사함.', a: 'keep', why: "특정 기관 이름이 아니라 '동물병원'이라는 일반 낱말이에요." },
+  { s: '<mark class="hl-error">방과후학교</mark> 로봇 교실에서 만든 작품을 발표함.', a: 'fix', why: '방과후학교 활동은 기재할 수 없어요.' },
+];
+function quizHtml() {
+  const Q = App.ui.quiz;
+  const done = QUIZ.filter((q, i) => Q[i]).length, right = QUIZ.filter((q, i) => Q[i] === q.a).length;
+  return `<div class="quiz">${QUIZ.map((q, i) => {
+    const ans = Q[i]; const ok = ans === q.a;
+    const b = (k, t) => `<button type="button" class="dt-btn dt-btn--s ${ans === k ? (ok ? 'qz-ok' : 'qz-no') : 'dt-btn--weak'}" data-act="g-quiz" data-i="${i}" data-a="${k}" aria-pressed="${ans === k}">${t}</button>`;
+    return `<div class="qz"><p class="qz-s">${q.s}</p><div class="qz-a">${b('fix', '고쳐요')}${b('keep', '그대로 둬요')}${ans ? `<span class="qz-r ${ok ? 'ok' : 'no'}">${ok ? IC.ok : IC.info}<span><b>${ok ? '맞아요.' : '아니에요.'}</b> ${ok ? '' : (q.a === 'fix' ? '고쳐야 해요. ' : '그대로 둬도 돼요. ')}${q.why}</span></span>` : ''}</div></div>`;
+  }).join('')}<p class="qz-sum" aria-live="polite">${done ? `${QUIZ.length}문제 중 ${done}문제를 골랐고 ${right}문제를 맞혔어요.` : ''}${done ? ' <button type="button" class="linkish" data-act="g-quiz-reset">다시 풀기</button>' : ''}</p></div>`;
+}
+
+/* ---------- 안내 묶음 하나 (단계 칩, 그림, 설명, 이전 다음) ---------- */
+function guideHtml(k) {
+  const G = HOME_GUIDE[k], n = G.steps.length, i = Math.min(App.ui.guide[k] || 0, n - 1), s = G.steps[i];
+  const chips = G.steps.map((x, j) => `<li><button type="button" data-act="g-go" data-g="${k}" data-i="${j}" ${j === i ? 'aria-current="step"' : ''}><span class="n">${j + 1}</span>${x.short}</button></li>`).join('');
+  const next = i < n - 1
+    ? `<button type="button" class="dt-btn dt-btn--brand-weak" data-act="g-next" data-g="${k}">다음: ${G.steps[i + 1].short}${IC.right}</button>`
+    : `<button type="button" class="dt-btn dt-btn--brand-weak" data-act="g-jump" data-to="${G.after.to}">${G.after.label}${IC.down}</button>`;
+  const figHtml = s.quiz ? '' : s.fig();
+  const fig = s.quiz ? quizHtml() : `<figure class="g-pic" role="img" aria-label="${escHtml(s.alt)}" data-g="${k}"><div aria-hidden="true">${figHtml}</div></figure>`;
+  return `<section class="card hguide" id="guide-${k}" data-g="${k}" aria-labelledby="gh-${k}">
+    <div class="g-head"><h2 id="gh-${k}">${G.title}</h2><span class="g-count">${i + 1} / ${n}</span></div>
+    <p class="g-desc">${G.desc}</p>
+    <ol class="g-steps" aria-label="${G.title} 단계">${chips}</ol>
+    <div class="g-body${s.quiz ? ' is-quiz' : ''}"><div class="g-fig">${fig}${!s.quiz && figHtml.includes('class="hot') ? '<p class="g-cap">번호를 차례로 눌러 보세요. 마지막 번호를 누르면 다음 단계로 넘어가요</p>' : ''}</div>
+      <div class="g-text" aria-live="polite"><h3>${s.title}</h3>${s.body}</div></div>
+    <div class="g-nav"><button type="button" class="dt-btn dt-btn--weak" data-act="g-prev" data-g="${k}" ${i === 0 ? 'disabled' : ''}>${IC.left}이전</button><span class="spacer"></span>${next}</div>
+  </section>`;
+}
+
+const FAQ = [
+  ['학생 자료는 어디에 저장되나요?', '이 컴퓨터의 이 브라우저 안에만 저장돼요. 인터넷으로 보내지 않고, 다른 컴퓨터나 다른 브라우저에서는 보이지 않아요. 불러올 때 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.'],
+  ['다른 컴퓨터에서 이어서 하려면요?', '오른쪽 위 [백업]에서 백업 파일을 내려받고, 다른 컴퓨터에서 [백업 파일 불러오기]로 열어요. 백업 파일에는 학생 정보가 들어 있으니 안전한 곳에 보관해요.'],
+  ['다 쓴 자료는 어떻게 지우나요?', '한 반씩 지울 때는 [불러오기] 아래 목록의 [이 반 자료 지우기], 모두 지울 때는 [백업]의 [이 브라우저의 모든 자료 지우기]를 눌러요. 지운 자료는 되돌릴 수 없어요.'],
+  ['PDF를 넣었더니 읽을 수 없다고 나와요.', 'NEIS에서 내려받은 PDF는 글자가 그림으로 저장돼 있어요. 출력 화면의 [저장]에서 XLS로 다시 내려받아 넣어 주세요.'],
+  ['금지어나 글자수 기준을 바꾸고 싶어요.', '[규칙 설정]에서 바꿀 수 있어요. 바꾸면 바로 다시 검사하고, 이 브라우저에 저장돼요.'],
+  ['다른 선생님도 같이 써도 되나요?', '이 앱 주소를 알려 주면 돼요. 자료는 각자 브라우저에만 저장돼서 서로 섞이지 않아요.'],
+  ['새로 고친 기능이 보이지 않아요.', 'Ctrl+F5로 새로 고침해요. 불러온 학생 자료는 지워지지 않아요.'],
+];
+
+/* ---------- 처음 화면 ---------- */
+function renderHome() {
+  const studs = Object.values(App.state.students);
+  let stat = '', acts = '';
+  if (studs.length) {
+    const byG = {};
+    for (const st of studs) (byG[st.grade] = byG[st.grade] || new Set()).add(st.cls);
+    const scope = Object.keys(byG).sort().map(g => `${g}학년 ${byG[g].size}개 반`).join(', ');
+    const done = studs.filter(studentDone).length;
+    const left = studs.filter(st => itemsOf(st).some(it => ['flag', 'req'].includes(statusOf(st.h, it)))).length;
+    const pct = Math.round(done / studs.length * 100);
+    stat = `<div class="hero-stat"><p><b>${scope}, 학생 ${studs.length}명</b>을 불러왔어요. 점검을 마친 학생은 ${done}명이에요.</p>
+      <div class="h-meter" role="progressbar" aria-label="점검을 마친 학생" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <p class="hint">지적이 남은 학생 ${left}명</p></div>`;
+    acts = `<button class="dt-btn dt-btn--primary" data-act="tab" data-k="check">점검 이어 하기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="tab" data-k="import">생기부 더 불러오기</button>`;
+  } else {
+    acts = `<button class="dt-btn dt-btn--primary" data-act="tab" data-k="import">생기부 불러오기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="g-jump" data-to="guide-start">사용 안내 보기</button>`;
+  }
+  const feats = ['기재요령 금지어', '글자수와 byte', '띄어쓰기와 문장부호', '자주 틀리는 표현', '임원, 출결과 맞는지'];
+  $('#tab-home').innerHTML = `<div class="page home">
+    <section class="card hero">
+      <h1>생기부 점검 도우미</h1>
+      <p class="lead">NEIS에서 내려받은 생기부 파일을 넣으면 고칠 곳을 학생별로 찾아 주고, 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
+      <ul class="hero-feats" aria-label="찾아 주는 것">${feats.map(f => `<li>${IC.tick}${f}</li>`).join('')}</ul>
+      ${stat}
+      <div class="row hero-acts">${acts}</div>
+      <p class="safe">${IC.lock}학생 자료는 이 컴퓨터의 브라우저에만 저장되고, 인터넷으로 보내지 않아요.</p>
+    </section>
+    ${guideHtml('start')}
+    ${guideHtml('notes')}
+    <section class="card faq" id="guide-faq" aria-labelledby="gh-faq">
+      <h2 id="gh-faq">자주 묻는 질문</h2>
+      ${FAQ.map(([q, a]) => `<details><summary>${q}${IC.down}</summary><p>${a}</p></details>`).join('')}
+    </section>
+  </div>`;
+}
+
+/* 안내 묶음만 다시 그린다 (스크롤과 초점을 지키려고 화면 전체를 다시 그리지 않음) */
+function updateGuide(k, focusSel) {
+  const el = document.getElementById('guide-' + k);
+  if (!el) { render(); return; }
+  el.outerHTML = guideHtml(k);
+  if (focusSel) {
+    const f = $(`#guide-${k} ${focusSel}`);
+    (f && !f.disabled ? f : $(`#guide-${k} .g-nav button:not([disabled])`))?.focus({ preventScroll: true });
+  }
+}
+function jumpTo(id) {
+  const u = App.ui;
+  if (u.tab !== 'home') { u.tab = 'home'; render(); }
+  const el = document.getElementById(id);
+  if (el) { el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.querySelector('h2')?.setAttribute('tabindex', '-1'); el.querySelector('h2')?.focus({ preventScroll: true }); }
+}
+function stepGuide(k, d, focusSel) {
+  const n = HOME_GUIDE[k].steps.length, G = App.ui.guide;
+  const to = Math.max(0, Math.min(n - 1, (G[k] || 0) + d));
+  if (to === G[k]) return;
+  G[k] = to; updateGuide(k, focusSel);
+}
+
+/* onClick에서 먼저 부른다. 처음 화면 동작이면 true */
+function homeAct(a, el) {
+  const g = el.dataset.g || (el.closest('[data-g]') || {}).dataset?.g;
+  switch (a) {
+    case 'help': jumpTo('guide-start'); return true;
+    case 'g-jump': jumpTo(el.dataset.to); return true;
+    case 'g-go': App.ui.guide[g] = +el.dataset.i; updateGuide(g, `[data-act="g-go"][data-i="${el.dataset.i}"]`); return true;
+    case 'g-prev': stepGuide(g, -1, '[data-act="g-prev"]'); return true;
+    case 'g-next': stepGuide(g, 1, '.g-nav button:last-child'); return true;
+    case 'g-hot': {
+      const sec = el.closest('.hguide'); const n = +el.dataset.n;
+      const max = Math.max(...$$('.hot', sec).map(x => +x.dataset.n));
+      if (n >= max) { stepGuide(g, 1, null); return true; }
+      $$('.hot', sec).forEach(x => x.classList.toggle('on', +x.dataset.n === n));
+      $$('.g-text .g-list > li', sec).forEach((li, j) => li.classList.toggle('on', j + 1 === n));
+      return true;
+    }
+    case 'g-quiz': App.ui.quiz[el.dataset.i] = el.dataset.a; updateGuide('notes', `[data-act="g-quiz"][data-i="${el.dataset.i}"][data-a="${el.dataset.a}"]`); return true;
+    case 'g-quiz-reset': App.ui.quiz = {}; updateGuide('notes', '[data-act="g-quiz"]'); return true;
+  }
+  return false;
+}
+/* 안내 묶음 안에 초점이 있을 때 ← → 로 단계를 넘긴다 */
+function homeKey(e, tgt) {
+  if (App.ui.tab !== 'home' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return false;
+  const sec = tgt.closest('.hguide[data-g]');
+  if (!sec || tgt.closest('input, textarea, select, details')) return false;
+  e.preventDefault();
+  const k = sec.dataset.g; const onChip = tgt.matches('[data-act="g-go"]');
+  stepGuide(k, e.key === 'ArrowLeft' ? -1 : 1, onChip ? `[data-act="g-go"][data-i="${App.ui.guide[k] + (e.key === 'ArrowLeft' ? -1 : 1)}"]` : (tgt.matches('[data-act="g-prev"]') ? '[data-act="g-prev"]' : '.g-nav button:last-child'));
+  return true;
+}
 
 </script>
 <!--
