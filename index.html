@@ -5123,14 +5123,14 @@ const HOME_GUIDE = {
     after: { to: 'guide-notes', label: '다음: 알아 둘 점' },
     steps: [
       {
-        short: 'NEIS 조회', title: 'NEIS 생활기록부에서 세특 조회하기',
-        alt: 'NEIS 과목별세부능력및특기사항 화면 그림. 학년도, 학기, 학년, 과목, 강의실을 고르는 칸과 조회 단추가 있어요.',
+        short: 'NEIS 조회', title: 'NEIS 생활기록부에서 조회하기',
+        alt: '예시로 든 NEIS 과목별세부능력및특기사항 화면 그림. 학년도, 학기, 학년, 과목, 강의실을 고르는 칸과 조회 단추가 있어요.',
         fig: () => mk.win('NEIS 생활기록부', `${nz.title}
           <div class="nz-filter">${mk.hot(1, `<div class="nz-fields">${nz.field('학년도', '2026')}${nz.field('학기', '2학기')}${nz.field('학년', '2')}${nz.field('과목', '과학')}${nz.field('강의실', '1')}</div>`, true)}
             <div class="nz-frow"><span class="nz-chk">${IC.tick}</span>영재 미표시<span class="spacer"></span>${mk.hot(2, nz.btn(IC.search + '조회', 'blue'))}</div></div>
           <div class="nz-dim">${nz.tool()}${nz.table()}</div>`, 'neis nz'),
-        body: `<p>NEIS 생활기록부의 <b>과목별세부능력및특기사항</b> 화면을 열어요.</p>
-          <ol class="g-list"><li>학년도, 학기, 학년, 과목, 강의실을 골라요.</li><li>[조회]를 눌러 학생 목록을 불러와요.</li></ol>`,
+        body: `<p>NEIS 생활기록부에서 점검할 항목의 화면을 열어요. 그림은 세특을 보는 <b>과목별세부능력및특기사항</b> 화면이에요. 다른 항목도 같은 방법으로 조회해요.</p>
+          <ol class="g-list"><li>학년도, 학기, 학년, 과목, 강의실처럼 조회할 조건을 골라요.</li><li>[조회]를 눌러 학생 목록을 불러와요.</li></ol>`,
       },
       {
         short: '엑셀 내려받기', title: '[엑셀내려받기]로 파일 받기',
@@ -5138,9 +5138,9 @@ const HOME_GUIDE = {
         fig: () => mk.win('NEIS 생활기록부', `${nz.title}
           ${nz.tool(true)}<div class="nz-under">${nz.table()}</div>
           <div class="mk-row"><span class="mk-file">${IC.save}2026_2학기_과학_2학년_1강의실_과목세특.xlsx</span></div>`, 'neis nz'),
-        body: `<ol class="g-list"><li>[엑셀내려받기]를 눌러요.</li><li><b>엑셀</b>이 골라진 그대로 [확인]을 눌러요. 조회한 강의실 학생들의 세특이 엑셀 파일로 내려받아져요.</li></ol>
-          <p>강의실을 바꿔 가며 [조회], [엑셀내려받기]를 되풀이하면 강의실마다 파일이 하나씩 생겨요. CSV로 받아도 읽을 수 있고, 한셀은 읽을 수 없어요.</p>
-          <div class="note">${IC.info}<div>창의적 체험활동이나 반 전체 과목은 [출력]으로 연 출력 화면의 [저장]에서 XLS로 받아 넣어요. PDF는 글자가 그림으로 저장돼 읽을 수 없어요.</div></div>`,
+        body: `<ol class="g-list"><li>[엑셀내려받기]를 눌러요.</li><li><b>엑셀</b>이 골라진 그대로 [확인]을 눌러요. 조회한 학생들의 기록이 엑셀 파일로 내려받아져요.</li></ol>
+          <p>강의실이나 반을 바꿔 가며 [조회], [엑셀내려받기]를 되풀이하면 파일이 하나씩 생겨요. CSV로 받아도 읽을 수 있고, 한셀은 읽을 수 없어요.</p>
+          <div class="note">${IC.info}<div>[엑셀내려받기]가 없는 화면은 [출력]으로 연 출력 화면의 [저장]에서 XLS로 받아 넣어요. 앱이 모양을 모르는 파일은 [표 붙여넣기]로 열리니 각 열이 무엇인지 골라 주세요. PDF는 글자가 그림으로 저장돼 읽을 수 없어요.</div></div>`,
       },
       {
         short: '불러오기', title: '[불러오기]에 파일 넣기',
