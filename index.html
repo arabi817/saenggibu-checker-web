@@ -2025,6 +2025,8 @@ function checkForbidden(st, field, ctx) {
   // NEIS가 붙이는 동아리 종류 이름은 금지어가 아니다 (배구반 : 방과후학교스포츠클럽)
   const allowed = []; ALLOWED_NAMES.lastIndex = 0; let am;
   while ((am = ALLOWED_NAMES.exec(t))) allowed.push([am.index, am.index + am[0].length]);
+  // 세특 칸에 NEIS가 찍어 주는 영재·발명교육 실적 문장 ('○○영재교육원에서 3학년 과정 과학영역(110시간) 110시간을 이수함.')
+  if (field.item === 'subject') { GIFTED_RECORD.lastIndex = 0; while ((am = GIFTED_RECORD.exec(t))) allowed.push([am.index, am.index + am[0].length]); }
   for (const fw of C.forb) {
     if (!fw.scope.has(field.item)) continue;
     fw.re.lastIndex = 0; let m;
@@ -2080,6 +2082,7 @@ function checkEnglish(st, field, ctx) {
 }
 
 const ALLOWED_NAMES = /방과\s*후\s*학교\s*스포츠\s*클럽/g;
+const GIFTED_RECORD = /[^.\n]{0,40}(?:영재|발명)[^.\n]{0,30}에서\s*\d\s*학년\s*과정[^.\n]{0,80}이수함\.?/g;
 function checkEnding(st, field, ctx) {
   const t = field.text;
   const sents = splitSentences(t);
@@ -2585,6 +2588,8 @@ function checkReading(st, field, ctx) {
 const ACT_WORDS_BUILTIN = ['허들', '동작', '경기', '스텝', '드리블', '패스', '슈팅', '달리기', '던지기', '줄넘기', '체조', '무용', '운동', '스윙', '타격', '수비', '공격', '리듬', '노래', '악기', '합주', '합창', '스케치', '채색', '조소', '디자인'];
 function checkSubject(st, field, ctx) {
   const { C } = ctx;
+  // 영재·발명교육 실적 문장만 있는 칸은 세특 본문이 아니라 활동 낱말을 보지 않는다
+  if (!field.text.replace(GIFTED_RECORD, '').trim()) return;
   for (const s of splitSentences(field.text)) {
     const has = (list) => list.some(w => s.text.includes(w));
     if (has(C.attitude) && !has(C.activityW)) ctx.add(st, field, { sev: 'warn', rule: 'subj-attitude', reason: '활동 없이 태도만 쓴 문장 같아요. 수업 중 활동과 함께 써요', ranges: [[s.s, s.e]] });
