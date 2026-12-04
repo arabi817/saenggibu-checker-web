@@ -2362,6 +2362,15 @@ function checkEnglish(st, field, ctx) {
 }
 
 const ALLOWED_NAMES = /방과\s*후\s*학교\s*스포츠\s*클럽/g;
+/* 동아리 칸에 특기사항 없이 동아리 이름만 있는 기록('과학탐구반', '(방송부)')은 마침표를 찍지 않는다 (사용자 확인 2026-12-04).
+   칸 전체가 이름이면 띄어 쓴 이름('과학 탐구반')도, 앞 기록 뒤에 붙은 이름은 붙여 쓴 것만 본다.
+   '일부, 판단, 기회'처럼 문장 끝일 수 있는 낱말, 조사(은/는/을/를/의)가 붙은 낱말이 섞인 것('발표 순서는 2부')은 이름으로 보지 않는다. */
+const CLUB_NAME_END = '(?:반|부|단|팀|회|동아리|클럽)';
+const CLUB_NAME_CH = '[가-힣A-Za-z0-9·ㆍ&+-]';
+const CLUB_NAME_ONLY = new RegExp(`^\\(?${CLUB_NAME_CH}+(?: ${CLUB_NAME_CH}+){0,2}${CLUB_NAME_END}\\)?$`);
+const CLUB_NAME_TAIL = new RegExp(`(\\.\\s*|\\)\\s*)\\(?${CLUB_NAME_CH}{1,20}${CLUB_NAME_END}\\)?$`);
+const NOT_CLUB_NAME = /(?:일부|전부|내부|외부|세부|판단|진단|수단|일반|절반|위반|기회|사회|대회)\)?$/;
+const CLUB_NAME_PARTICLE = /[은는을를의] /;
 const GIFTED_RECORD = /[^.\n]{0,40}(?:영재|발명)[^.\n]{0,30}에서\s*\d\s*학년\s*과정[^.\n]{0,80}이수함\.?/g;
 function checkEnding(st, field, ctx) {
   const t = field.text;
@@ -2371,7 +2380,15 @@ function checkEnding(st, field, ctx) {
   // 동아리: 특기사항 없이 이름만 있는 기록 '(배구반 : 방과후학교스포츠클럽)'이 끝에 있으면 그 앞 기록의 끝을 본다
   // 이름만 있는 기록이 여럿 이어져도 ('(자율배구2반 : 자율동아리) (배구반 : 방과후학교스포츠클럽)') 차례로 뗀다
   // 엑셀 칸에서는 NEIS가 이름표를 공백 없이 붙여 적기도 한다 ('(…: 자율동아리)(…: 방과후학교스포츠클럽)')
-  if (field.item === 'club') { let prev; do { prev = tt; tt = tt.replace(/(^|\.\s*|\)\s*)\([^()]{1,30}\s*[:：]\s*[^()]{1,30}\)$/, '$1').replace(/\s+$/, ''); } while (tt !== prev); }
+  if (field.item === 'club') {
+    let prev; do {
+      prev = tt; tt = tt.replace(/(^|\.\s*|\)\s*)\([^()]{1,30}\s*[:：]\s*[^()]{1,30}\)$/, '$1').replace(/\s+$/, '');
+      if (tt && !NOT_CLUB_NAME.test(tt)) {   // 이름만 있는 기록 ('에코반', '(방송부)')
+        if (tt.length <= 30 && CLUB_NAME_ONLY.test(tt) && !CLUB_NAME_PARTICLE.test(tt)) tt = '';
+        else tt = tt.replace(CLUB_NAME_TAIL, '$1').replace(/\s+$/, '');
+      }
+    } while (tt !== prev);
+  }
   if (tt && !tt.endsWith('.')) {
     ctx.add(st, field, { sev: 'error', rule: 'ending-period', reason: '마침표로 끝나지 않아요', suggest: '명사형 종결(~함.) 뒤에 마침표', ranges: [[Math.max(0, tt.length - 1), tt.length]] });
   }
