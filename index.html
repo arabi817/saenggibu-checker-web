@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-03)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-04)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
@@ -4489,7 +4489,7 @@ function openRulePicker() {
   const d = $('#dlg');
   const draw = () => {
     const list = ruleCounts();
-    d.innerHTML = `<form method="dialog"><h2>검사 종류 고르기</h2><p>체크를 끄면 그 종류의 지적이 지적 표, 개수, 수정 요청서에서 빠져요. 언제든 다시 켤 수 있어요.</p>
+    d.innerHTML = `<form method="dialog"><h2>검사 종류 고르기</h2><p>지적이 나온 검사와 꺼 둔 검사만 보여요. 목록에 없는 검사도 계속 점검해요.</p><p>체크를 끄면 그 종류의 지적이 지적 표, 개수, 수정 요청서에서 빠져요. 언제든 다시 켤 수 있어요.</p>
       <ul class="cklist" style="max-height:min(55dvh,26rem);overflow:auto;margin-top:var(--sp-3)">${list.map(x => `<li><label><input type="checkbox" data-act="rule-toggle" data-rule="${escHtml(x.rule)}" ${x.hidden ? '' : 'checked'}><span>${escHtml(x.label)}</span><span class="it num">${x.n}건</span></label></li>`).join('') || '<li class="muted">아직 지적이 없어요</li>'}</ul>
       <div class="acts"><button class="dt-btn dt-btn--weak" value="close">닫기</button></div></form>`;
   };
