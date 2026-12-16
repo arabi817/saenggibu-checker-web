@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-04)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-16)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
@@ -1365,6 +1365,11 @@ const SPELLING_V2 = [
   '하므로써>함으로써, 함으로서>함으로써, 됨으로서>됨으로써, 봄으로서>봄으로써',
 ].join(', ').split(/\s*,\s*/).filter(Boolean).map(x => { const [wrong, right, except] = x.split('>'); return except ? { wrong, right, except, v: 2 } : { wrong, right, v: 2 }; });
 const SPELLING_VERSION = 2;
+/* 활동표 명칭을 바꾼 기록. 저장한 활동표가 처음 값을 덮으므로, 선생님이 손대지 않은 옛 명칭(날짜와 명칭이 같을 때)만 새 명칭으로 바꾼다 */
+const ACT_RENAMES = [
+  { list: 'autoActivities', date: '2026.06.18.', from: '정보윤리교육(딥페이크예방교육)', to: '정보윤리교육' },   // 2026-12-17 사용자 요청
+  { list: 'autoActivities', date: '2026.06.22.', from: '인성자람체험', to: '인성자람 체험과정' },
+];
 
 const DEFAULT_RULES = {
   basics: {
@@ -1413,8 +1418,8 @@ const DEFAULT_RULES = {
     { date: '2026.06.04.', name: '약물오남용예방교육', grades: '1,2,3', kind: '일반' },
     { date: '2026.06.11.', name: '체육행사', grades: '1,2', kind: '봉사' },
     { date: '2026.06.12.', name: '진로체험의 날', grades: '1,2', kind: '봉사' },
-    { date: '2026.06.18.', name: '정보윤리교육(딥페이크예방교육)', grades: '1,2,3', kind: '일반' },
-    { date: '2026.06.22.', name: '인성자람체험', grades: '1', kind: '일반' },
+    { date: '2026.06.18.', name: '정보윤리교육', grades: '1,2,3', kind: '일반' },
+    { date: '2026.06.22.', name: '인성자람 체험과정', grades: '1', kind: '일반' },
     { date: '2026.06.25.', name: '아동학대 및 가정폭력예방교육', grades: '1,2,3', kind: '일반' },
     { date: '2026.07.09.', name: '디지털성폭력예방교육', grades: '1,2,3', kind: '일반' },
     { date: '2026.07.21.', name: '여름방학식', grades: '1,2,3', kind: '일반' },
@@ -4083,6 +4088,7 @@ function mergeRules(r) {
     d.spelling = [...r.spelling, ...DEFAULT_RULES.spelling.filter(x => (x.v || 1) > seen && !have.has(x.wrong)).map(x => Object.assign({}, x))];
   }
   d.spellingV = SPELLING_VERSION;
+  for (const x of ACT_RENAMES) for (const a of (Array.isArray(d[x.list]) ? d[x.list] : [])) if (a && a.date === x.date && a.name === x.from) a.name = x.to;
   return d;
 }
 function adoptState(s) {
