@@ -1367,13 +1367,12 @@ const SPELLING_V2 = [
 const SPELLING_VERSION = 2;
 /* 활동표 명칭을 바꾼 기록. 저장한 활동표가 처음 값을 덮으므로, 선생님이 손대지 않은 옛 명칭(날짜와 명칭이 같을 때)만 새 명칭으로 바꾼다 */
 const ACT_RENAMES = [
-  { list: 'autoActivities', date: '2026.06.18.', from: '정보윤리교육(딥페이크예방교육)', to: '정보윤리교육' },   // 2026-12-17 사용자 요청
+  { list: 'autoActivities', date: '2026.06.18.', from: '정보윤리교육', to: '정보윤리교육(딥페이크예방교육)' },   // 2026-12-17 사용자: 긴 명칭만 맞음 (잠깐 짧은 명칭으로 바꿨던 것을 되돌림)
   { list: 'autoActivities', date: '2026.06.22.', from: '인성자람체험', to: '인성자람 체험과정' },
 ];
 // 활동표 명칭과 함께 맞는 것으로 보는 다른 명칭. 활동표에 왼쪽 명칭이 있을 때만 쓰고, 같은 활동으로 센다 (날짜는 그대로 검사)
-const ACT_ALIASES = {
-  '정보윤리교육': ['정보윤리교육(딥페이크예방교육)'],   // 2026-12-17 사용자: 둘 다 가능
-};
+// 예: { '정보윤리교육(딥페이크예방교육)': ['정보윤리교육'] }. 2026-12-17 사용자가 '정보윤리교육(딥페이크예방교육)'만 맞다고 해서 지금은 비움
+const ACT_ALIASES = {};
 // 처음부터 숨기는 검사를 나중에 더할 때: 저장한 숨김 목록이 처음 값을 덮으므로, 저장한 뒤에 더한 것(v)만 한 번 덧붙인다 (선생님이 다시 켜면 그대로 둠)
 const HIDDEN_V = 2;
 const HIDDEN_ADDED = [
@@ -1427,7 +1426,7 @@ const DEFAULT_RULES = {
     { date: '2026.06.04.', name: '약물오남용예방교육', grades: '1,2,3', kind: '일반' },
     { date: '2026.06.11.', name: '체육행사', grades: '1,2', kind: '봉사' },
     { date: '2026.06.12.', name: '진로체험의 날', grades: '1,2', kind: '봉사' },
-    { date: '2026.06.18.', name: '정보윤리교육', grades: '1,2,3', kind: '일반' },
+    { date: '2026.06.18.', name: '정보윤리교육(딥페이크예방교육)', grades: '1,2,3', kind: '일반' },
     { date: '2026.06.22.', name: '인성자람 체험과정', grades: '1', kind: '일반' },
     { date: '2026.06.25.', name: '아동학대 및 가정폭력예방교육', grades: '1,2,3', kind: '일반' },
     { date: '2026.07.09.', name: '디지털성폭력예방교육', grades: '1,2,3', kind: '일반' },
@@ -2465,6 +2464,19 @@ function readActUnits(text, acts, grade, C) {
         }
       }
     }
+    // 괄호 부분을 빼고 쓴 명칭: '정보윤리교육(딥페이크예방교육)'을 '정보윤리교육'으로 씀 → 활동표 명칭 그대로 쓰게 함 (2026-12-17 사용자: 긴 명칭만 맞음)
+    if (!found) {
+      const preS = stripSpaces(pre);
+      for (const a of acts) {
+        const base = a.name.replace(/\s*\([^()]*\)\s*$/, ''); if (base === a.name) continue;
+        const bs = stripSpaces(base);
+        if (bs.length >= 2 && preS.endsWith(bs)) {
+          let cnt = 0, i = ps - 1;
+          while (i >= preStart && cnt < bs.length) { if (!/\s/.test(text[i])) cnt++; i--; }
+          found = { name: a.name, s: i + 1, how: 'base' }; break;
+        }
+      }
+    }
     if (!found && u.dates.length) {
       const cands = forGrade.filter(a => a.dates.some(d => u.dates.includes(d) || (u.range && d >= u.range[0] && d <= u.range[1])));
       let best = null;
@@ -2526,6 +2538,7 @@ function checkActivities(st, field, ctx, which) {
     }
     if (u.how === 'space' && !nearWrap(field, u.s, u.ps)) ctx.add(st, field, { sev: 'error', rule: 'act-space', reason: `활동 명칭의 띄어쓰기가 활동표와 달라요`, suggest: u.target, ranges: [nameRange] });
     else if (u.how === 'fuzzy') ctx.add(st, field, { sev: 'error', rule: 'act-name', reason: `활동 명칭이 활동표와 달라요`, suggest: u.name, ranges: [nameRange] });
+    else if (u.how === 'base') ctx.add(st, field, { sev: 'error', rule: 'act-name', reason: `활동표 명칭은 '${u.name}'${iyeyo(u.name)}. 괄호 안까지 그대로 써요`, suggest: u.name, ranges: [nameRange] });
     else if (u.how === 'bydate') ctx.add(st, field, { sev: 'warn', rule: 'act-name', reason: `날짜로 보면 '${u.name}' 같아요. 활동표 명칭 그대로 써요`, suggest: u.name, ranges: [nameRange] });
     const actDates = [...new Set(sameGrade.flatMap(a => a.dates))].sort((a, b) => a - b);
     let ok;
