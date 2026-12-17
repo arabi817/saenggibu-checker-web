@@ -2924,6 +2924,10 @@ function ksxSet() {
   return _ksx;
 }
 function finalOf(ch) { const c = ch ? ch.charCodeAt(0) : 0; return isHangulCode(c) ? (c - 0xAC00) % 28 : -1; }
+// '뿐, 만큼'은 꾸밈말(할, 한, 했을, 그런, 배운) 뒤에서만 띄어 쓴다. 이름씨 뒤에서는 조사라 붙여 쓴다 (자신뿐만, 친구들만큼, 역할뿐) (사용자 요청 2026-12-17)
+// 받침 ㄴ, ㄹ만 보면 '자신, 학생들, 시간'까지 잡히므로, 꾸밈말 끝에 흔한 글자일 때만 보고 그 글자로 끝나는 이름씨는 뺀다
+const DEP_ADN_END = /[할한될된을은는던런닌닐른를린릴낸낼쓴쓸킨킬운울든힌낀]$/;
+const DEP_NOUN_WORD = /(?:역할|분할|권한|제한|기한|시한|무한|유한|최소한|최대한|북한|남한|상한|하한|마을|가을|고을|어른|기린|바이올린|치킨|행운|기운|서울|겨울|거울|저울)$/;
 const HA_NOT_VERB = /^(하루|하늘|하나|하단|하교|하위|하락|하천|하계|하원|하차|하숙|하품|한글|한국|한계|한편|한번|한층|한꺼번|한자|한마음|한마당|한복|한식|한결|한눈|한쪽|한껏|한동안|한참|한창|한정|한도|한때|한가|해결|해석|해외|해양|해당|해마다|해설|해소|해명|해변|해안|해마|할머니|할아버지|할인|할당|함께|함양|함유|함부로)/;
 function checkTypos(st, field, ctx) {
   const { C } = ctx; const t = field.text || '';
@@ -2975,7 +2979,11 @@ function checkTypos(st, field, ctx) {
   for (const h of find(/([가-힣])수(?=\s?(?:있|없))/g)) if (finalOf(h[2][1]) === 8) dep.push([h[0] + 1, h[1], h, ' 수']);
   for (const h of find(/([가-힣])것/g)) { const f = finalOf(h[2][1]); if ((f === 4 || f === 8) && !(h[2][1] === '날' && !isHangulChar(t[h[0] - 1]))) dep.push([h[0] + 1, h[1], h, ' 것']); }
   for (const h of find(/([가-힣])때(?!문)/g)) if (finalOf(h[2][1]) === 8) dep.push([h[0] + 1, h[1], h, ' 때']);
-  for (const h of find(/([가-힣])(뿐|만큼|듯)(?=[\s,.이을만]|$)/g)) { const f = finalOf(h[2][1]); if (f === 4 || f === 8) dep.push([h[0] + 1, h[1], h, ' ' + h[2][2]]); }
+  for (const h of find(/([가-힣])(뿐|만큼|듯)(?=[\s,.이을만]|$)/g)) {
+    const f = finalOf(h[2][1]); if (f !== 4 && f !== 8) continue;
+    if (h[2][2] !== '듯') { const w = t.slice(0, h[0] + 1).match(/[가-힣]+$/)[0]; if (!DEP_ADN_END.test(w) || DEP_NOUN_WORD.test(w)) continue; }
+    dep.push([h[0] + 1, h[1], h, ' ' + h[2][2]]);
+  }
   add('warn', 'spacing-dep', "'수, 것, 때' 같은 말은 띄어 써요 {n}곳 (할 수 있음, 하는 것, 할 때)", '앞말과 띄어 쓰기', dep.map(d => [d[0], d[1], d]), (h) => h[2][3]);
   // 띄어쓰기: '하다'는 앞말에 붙여 씀 (발표 함 → 발표함)
   if (C.vn.length) {
