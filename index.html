@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-16)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-17)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
@@ -1652,7 +1652,7 @@ const RULE_LABELS = {
   'beh-short': '행특 분량 적음', 'beh-auto-sim': '행특과 자율자치 비슷함', 'nuga': '누가기록 있음',
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
-  'past': '과거형 표현(하였음, 하였으며)', 'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
+  'past': '과거형 표현(하였음, 하였으며)', 'viewpoint': '학생 입장 서술(고민함, 느낌, 깨달음)', 'jamo': '자모만 있는 글자', 'rare-syllable': '잘 쓰지 않는 글자(오타 의심)', 'word-repeat': '같은 낱말 연속', 'josa-double': '조사 겹침',
   'spacing-dep': '띄어쓰기: 할 수, 하는 것, 할 때', 'spacing-ha': "띄어쓰기: '하다' 붙여 쓰기", 'spacing-adv': '띄어쓰기: 꾸밈말 뒤', 'spacing-compound': '띄어쓰기: 한 낱말(끌어당기다, 밀어내다)', 'spacing-josa': '띄어쓰기: 떨어진 조사, 낱말 조각(서 로)',
 };
 function ruleLabel(rule) {
@@ -2376,6 +2376,10 @@ const CLUB_NAME_ONLY = new RegExp(`^\\(?${CLUB_NAME_CH}+(?: ${CLUB_NAME_CH}+){0,
 const CLUB_NAME_TAIL = new RegExp(`(\\.\\s*|\\)\\s*)\\(?${CLUB_NAME_CH}{1,20}${CLUB_NAME_END}\\)?$`);
 const NOT_CLUB_NAME = /(?:일부|전부|내부|외부|세부|판단|진단|수단|일반|절반|위반|기회|사회|대회)\)?$/;
 const CLUB_NAME_PARTICLE = /[은는을를의] /;
+// NEIS 동아리 이름표 '(피구11 : 학교스포츠클럽)'. 이름 안에 괄호가 한 번 더 있을 수 있다 '(수학연구(아드민)반 : 자율동아리)' (2026-12-17)
+const CLUB_LABEL_SRC = '\\((?:[^()]|\\([^()]{0,20}\\)){1,40}?\\s*[:：]\\s*(?:[^()]|\\([^()]{0,20}\\)){1,30}\\)';
+const CLUB_LABEL_G = new RegExp(CLUB_LABEL_SRC, 'g');
+const CLUB_LABEL_END = new RegExp('(^|\\.\\s*|\\)\\s*)' + CLUB_LABEL_SRC + '$');
 const GIFTED_RECORD = /[^.\n]{0,40}(?:영재|발명)[^.\n]{0,30}에서\s*\d\s*학년\s*과정[^.\n]{0,80}이수함\.?/g;
 function checkEnding(st, field, ctx) {
   const t = field.text;
@@ -2387,7 +2391,7 @@ function checkEnding(st, field, ctx) {
   // 엑셀 칸에서는 NEIS가 이름표를 공백 없이 붙여 적기도 한다 ('(…: 자율동아리)(…: 방과후학교스포츠클럽)')
   if (field.item === 'club') {
     let prev; do {
-      prev = tt; tt = tt.replace(/(^|\.\s*|\)\s*)\([^()]{1,30}\s*[:：]\s*[^()]{1,30}\)$/, '$1').replace(/\s+$/, '');
+      prev = tt; tt = tt.replace(CLUB_LABEL_END, '$1').replace(/\s+$/, '');
       if (tt && !NOT_CLUB_NAME.test(tt)) {   // 이름만 있는 기록 ('에코반', '(방송부)')
         if (tt.length <= 30 && CLUB_NAME_ONLY.test(tt) && !CLUB_NAME_PARTICLE.test(tt)) tt = '';
         else tt = tt.replace(CLUB_NAME_TAIL, '$1').replace(/\s+$/, '');
@@ -2758,6 +2762,8 @@ function checkStudent(st, ctx) {
   for (const f of fields) checkTypos(st, f, ctx);
 
   /* 과거형 표현 (하였으며 → 하며). 위 지적과 겹치는 곳은 건너뜀 */
+  /* 학생 입장 서술 (고민함, 느낌 → 교사가 본 행동으로). 과거형보다 먼저 봐서 '느꼈음'은 이 지적으로 묶음 */
+  for (const f of fields) checkViewpoint(st, f, ctx);
   for (const f of fields) checkPast(st, f, ctx);
 }
 
@@ -3111,6 +3117,41 @@ function checkPast(st, field, ctx) {
   });
 }
 
+/* 학생 입장 서술: 문장 끝이 학생 마음속을 단정하는 말(고민함, 느낌, 깨달음, 다짐함, 관심을 가짐)이면
+   교사가 본 행동으로 쓰도록 알린다 (사용자 요청 2026-12-17, 예: '갈등 해결 방법을 고민함').
+   '궁금해함, 어려워함, 싶어 함'은 겉으로 보인 모습을 쓴 말이라 그대로 둔다.
+   '알게 됨, 이해함, 이해하게 됨'은 배운 결과를 쓰는 말이라 넣지 않았다(선생님 문장 은행에도 있음).
+   문장 끝만 본다 ('고민하고 해결 방안을 발표함'처럼 뒤에 행동이 이어지면 그대로). */
+const VIEW_END = new RegExp('(?:^|[\\s(])(' + [
+  '(?:고민|생각|반성|후회|다짐|결심|각오|실감|절감)(?:함|했음|하였음|해 봄|해봄|해 보았음|하게 됨|을 함|을 했음|을 하였음)',
+  '느낌', '느꼈음', '느끼게 됨', '깨달음', '깨달았음', '깨닫게 됨', '깨달음을 얻음', '마음먹음', '마음먹었음',
+  '궁금함', '뿌듯함', '기쁨', '즐거움', '행복함', '감동함', '감동받음', '감동을 받음', '싶음',
+  '(?:(?:흥미|관심|호기심|보람|자부심|책임감|자신감|확신)을|재미를) (?:가짐|가졌음|갖게 됨|가지게 됨|느낌|느꼈음|얻음|얻었음)',
+].join('|') + ')$');
+function checkViewpoint(st, field, ctx) {
+  const t = field.text || '';
+  if (!t || field.kind !== 'narr') return;
+  const quoted = []; PAST_QUOTES.lastIndex = 0; let m;
+  while ((m = PAST_QUOTES.exec(t))) quoted.push([m.index, m.index + m[0].length]);
+  const hits = [];
+  for (const s of splitSentences(t)) {
+    const body = s.text.replace(/[\s.)\]'"”’>]+$/, '');
+    const v = VIEW_END.exec(body);
+    if (!v) continue;
+    const a = s.s + v.index + v[0].length - v[1].length, b = a + v[1].length;
+    if (quoted.some(([x, y]) => x <= a && a < y)) continue;
+    if (ctx.overlaps(st, field, a, b)) continue;
+    hits.push([a, b]);
+  }
+  if (!hits.length) return;
+  const words = [...new Set(hits.map(h => t.slice(h[0], h[1])))];
+  ctx.add(st, field, {
+    sev: 'warn', rule: 'viewpoint', reason: `학생 입장 서술 ${hits.length}곳: ${words.slice(0, 3).join(', ')}${words.length > 3 ? ' 등' : ''} (교사가 본 행동으로)`,
+    suggest: '고민함 → 해결 방법을 정리해 발표함, 느낌 → 소감문에 씀, 관심을 가짐 → 관심을 보임',
+    ranges: hits, match: words.join('|').slice(0, 40),
+  });
+}
+
 /* =====================================================================
    자동으로 고친 글: 기계적으로 고칠 수 있는 지적만 고친다
    (공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 맞춤법 목록, 특수문자, 줄바꿈, 과거형)
@@ -3177,7 +3218,13 @@ function crossDuplicates(students, ctx) {
       const bk = st.grade + '|' + f.item + '|' + (f.item === 'subject' ? stripSpaces(f.sub) : '');
       if (!buckets.has(bk)) buckets.set(bk, []);
       for (const s of splitSentences(f.text)) {
-        const norm = stripForCompare(s.text);
+        // 동아리 이름표('(자율연극1반 : 자율동아리)', 문장 앞 '(연극1반)', 이름만 있는 기록)는 같은 동아리 학생끼리 똑같은 게 정상이라 빼고 비교 (사용자 확인 2026-12-17)
+        let raw = s.text;
+        if (f.item === 'club') {
+          raw = raw.replace(CLUB_LABEL_G, ' ').replace(/^\s*\((?:[^()]|\([^()]{0,20}\)){1,24}\)\s*/, '');
+          if (CLUB_NAME_ONLY.test(raw.trim().replace(/\.$/, ''))) continue;
+        }
+        const norm = stripForCompare(raw);
         if (norm.length < minLen) continue;
         buckets.get(bk).push({ st, f, s, norm });
       }
@@ -3836,9 +3883,10 @@ function neisRecsToStudents(recs, opts) {
       else { st[it] = withWraps({ text: x.text, hours: x.hours }); if (it === 'career' && x.hasHope) st[it].hope = x.hope || ''; }
       if (it === 'club') {
         // 한 칸에 동아리 기록이 여럿이면 '마침표 뒤 (동아리명' 자리에서 나눈다. 엑셀은 이 자리를 붙여 저장한다
-        let t = st.club.text.replace(/\.(?=\([^()]{1,40}\))/g, '. ');
+        // 동아리명 안에 괄호가 한 번 더 있을 수 있다 '(수학연구(아드민)반 : 자율동아리)'
+        let t = st.club.text.replace(/\.(?=\((?:[^()]|\([^()]{0,20}\)){1,40}\))/g, '. ');
         st.club.text = t;
-        const cuts = []; const re = /\.\s(?=\([^()]{1,40}\))/g; let m;
+        const cuts = []; const re = /\.\s(?=\((?:[^()]|\([^()]{0,20}\)){1,40}\))/g; let m;
         while ((m = re.exec(t))) cuts.push(m.index + 1);
         if (cuts.length) { const parts = []; let s = 0; for (const c2 of cuts) { parts.push([s, c2]); s = c2 + 1; } parts.push([s, t.length]); st.club.parts = parts; }
       }
