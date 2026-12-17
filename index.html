@@ -1370,6 +1370,10 @@ const ACT_RENAMES = [
   { list: 'autoActivities', date: '2026.06.18.', from: '정보윤리교육(딥페이크예방교육)', to: '정보윤리교육' },   // 2026-12-17 사용자 요청
   { list: 'autoActivities', date: '2026.06.22.', from: '인성자람체험', to: '인성자람 체험과정' },
 ];
+// 활동표 명칭과 함께 맞는 것으로 보는 다른 명칭. 활동표에 왼쪽 명칭이 있을 때만 쓰고, 같은 활동으로 센다 (날짜는 그대로 검사)
+const ACT_ALIASES = {
+  '정보윤리교육': ['정보윤리교육(딥페이크예방교육)'],   // 2026-12-17 사용자: 둘 다 가능
+};
 // 처음부터 숨기는 검사를 나중에 더할 때: 저장한 숨김 목록이 처음 값을 덮으므로, 저장한 뒤에 더한 것(v)만 한 번 덧붙인다 (선생님이 다시 켜면 그대로 둠)
 const HIDDEN_V = 2;
 const HIDDEN_ADDED = [
@@ -2428,7 +2432,8 @@ function checkEnding(st, field, ctx) {
 function readActUnits(text, acts, grade, C) {
   const units = [];
   const forGrade = acts.filter(a => a.grades.has(grade));
-  const names = [...new Set(acts.map(a => a.name))].sort((a, b) => b.length - a.length);
+  const alias = new Map(); for (const a of acts) for (const al of (ACT_ALIASES[a.name] || [])) alias.set(al, a.name);   // 다른 명칭 → 활동표 명칭
+  const names = [...new Set([...acts.map(a => a.name), ...alias.keys()])].sort((a, b) => b.length - a.length);
   const reParen = /\(([^()]*?\d{4}\s*[.\-\/년][^()]*?)\)/g;
   let m;
   while ((m = reParen.exec(text))) {
@@ -2448,7 +2453,7 @@ function readActUnits(text, acts, grade, C) {
     if (!u.range) u.dates = splitList(inner).map(x => parseLooseDate(x, C.year)).filter(Boolean);
     // 활동명 찾기: 정확히 → 띄어쓰기 무시 → 비슷한 이름
     let found = null;
-    for (const n of names) if (pre.endsWith(n)) { found = { name: n, s: ps - n.length, how: 'exact' }; break; }
+    for (const n of names) if (pre.endsWith(n)) { found = { name: alias.get(n) || n, s: ps - n.length, how: 'exact' }; break; }
     if (!found) {
       const preS = stripSpaces(pre);
       for (const n of names) {
@@ -2456,7 +2461,7 @@ function readActUnits(text, acts, grade, C) {
         if (ns.length >= 2 && preS.endsWith(ns)) {
           let cnt = 0, i = ps - 1;
           while (i >= preStart && cnt < ns.length) { if (!/\s/.test(text[i])) cnt++; i--; }
-          found = { name: n, s: i + 1, how: 'space' }; break;
+          found = { name: alias.get(n) || n, target: n, s: i + 1, how: 'space' }; break;
         }
       }
     }
@@ -2486,7 +2491,7 @@ function readActUnits(text, acts, grade, C) {
         }
       }
     }
-    if (found) { u.name = found.name; u.s = found.s; u.how = found.how; u.written = text.slice(found.s, ps); }
+    if (found) { u.name = found.name; u.target = found.target || found.name; u.s = found.s; u.how = found.how; u.written = text.slice(found.s, ps); }
     units.push(u);
   }
   return units;
@@ -2519,7 +2524,7 @@ function checkActivities(st, field, ctx, which) {
       ctx.add(st, field, { sev: sevOf('error'), rule: 'act-grade', reason: tPrefix + `${g}학년 ${which === 'auto' ? '활동표' : '진로활동 목록'}에 없는 활동 '${u.name}'${isVol && g === 3 ? ' (3학년 학교교육계획 봉사는 봉사활동 실적에 입력)' : ''}`, ranges: [[u.s, u.pe]] });
       continue;
     }
-    if (u.how === 'space' && !nearWrap(field, u.s, u.ps)) ctx.add(st, field, { sev: 'error', rule: 'act-space', reason: `활동 명칭의 띄어쓰기가 활동표와 달라요`, suggest: u.name, ranges: [nameRange] });
+    if (u.how === 'space' && !nearWrap(field, u.s, u.ps)) ctx.add(st, field, { sev: 'error', rule: 'act-space', reason: `활동 명칭의 띄어쓰기가 활동표와 달라요`, suggest: u.target, ranges: [nameRange] });
     else if (u.how === 'fuzzy') ctx.add(st, field, { sev: 'error', rule: 'act-name', reason: `활동 명칭이 활동표와 달라요`, suggest: u.name, ranges: [nameRange] });
     else if (u.how === 'bydate') ctx.add(st, field, { sev: 'warn', rule: 'act-name', reason: `날짜로 보면 '${u.name}' 같아요. 활동표 명칭 그대로 써요`, suggest: u.name, ranges: [nameRange] });
     const actDates = [...new Set(sameGrade.flatMap(a => a.dates))].sort((a, b) => a - b);
