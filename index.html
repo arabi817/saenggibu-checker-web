@@ -1370,6 +1370,11 @@ const ACT_RENAMES = [
   { list: 'autoActivities', date: '2026.06.18.', from: '정보윤리교육(딥페이크예방교육)', to: '정보윤리교육' },   // 2026-12-17 사용자 요청
   { list: 'autoActivities', date: '2026.06.22.', from: '인성자람체험', to: '인성자람 체험과정' },
 ];
+// 처음부터 숨기는 검사를 나중에 더할 때: 저장한 숨김 목록이 처음 값을 덮으므로, 저장한 뒤에 더한 것(v)만 한 번 덧붙인다 (선생님이 다시 켜면 그대로 둠)
+const HIDDEN_V = 2;
+const HIDDEN_ADDED = [
+  { v: 2, rule: 'past' },   // 2026-12-17 사용자 결정: 과거형 금지는 기재요령, 학교 안내에 없고 교육부 공동 세특 예시 자료도 과거형을 씀 → 기본으로 끔
+];
 
 const DEFAULT_RULES = {
   basics: {
@@ -1616,7 +1621,8 @@ const DEFAULT_RULES = {
   adverbsSpaced: '열심히, 성실히, 꾸준히, 충실히, 꼼꼼히, 차분히, 정확히, 자세히, 활발히, 원활히, 신중히, 적절히, 능숙히, 부지런히, 묵묵히, 당당히, 적극적으로, 주도적으로, 자발적으로, 능동적으로, 성실하게, 꼼꼼하게, 즐겁게, 진지하게, 침착하게',
 
   /* 숨긴 검사 종류 (지적 표, 개수, 수정 요청서에서 빠짐) */
-  hiddenRules: ['subj-attitude'],   // 점검 때 크게 보지 않는 검사는 처음부터 숨김 (검사 종류에서 다시 켬)
+  hiddenRules: ['subj-attitude', 'past'],   // 점검 때 크게 보지 않는 검사는 처음부터 숨김 (검사 종류에서 다시 켬)
+  hiddenV: HIDDEN_V,
 
   /* 수동 확인 목록 (학생마다 체크) */
   checklist: [
@@ -4144,6 +4150,9 @@ function mergeRules(r) {
     d.spelling = [...r.spelling, ...DEFAULT_RULES.spelling.filter(x => (x.v || 1) > seen && !have.has(x.wrong)).map(x => Object.assign({}, x))];
   }
   d.spellingV = SPELLING_VERSION;
+  const hs = new Set(Array.isArray(d.hiddenRules) ? d.hiddenRules : []);
+  for (const x of HIDDEN_ADDED) if (x.v > (+r.hiddenV || 1)) hs.add(x.rule);
+  d.hiddenRules = [...hs]; d.hiddenV = HIDDEN_V;
   for (const x of ACT_RENAMES) for (const a of (Array.isArray(d[x.list]) ? d[x.list] : [])) if (a && a.date === x.date && a.name === x.from) a.name = x.to;
   return d;
 }
@@ -4553,7 +4562,7 @@ function fixBoxHtml(h, fld, fs) {
   return `<details class="fixbox"><summary>자동으로 고친 글 보기 (${r.count}곳)</summary>
     <div class="ftext">${out}</div>
     <div class="row" style="margin-top:var(--sp-2)"><span class="hint">${lim}</span><span class="spacer"></span><button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="copy-fix" data-h="${h}" data-fid="${escHtml(fld.fid)}">고친 글 복사하기</button></div>
-    <p class="hint">공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 자주 틀리는 표현, 특수문자, 과거형만 고쳤어요. 나머지 지적은 직접 고쳐 주세요.</p></details>`;
+    <p class="hint">공백, 문장부호, 띄어쓰기, 날짜 형식, 활동 명칭, 자주 틀리는 표현, 특수문자${(App.state.rules.hiddenRules || []).includes('past') ? '' : ', 과거형'}만 고쳤어요. 나머지 지적은 직접 고쳐 주세요.</p></details>`;
 }
 /* 검사 종류 고르기 */
 function ruleCounts() {
