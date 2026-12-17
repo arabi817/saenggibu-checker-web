@@ -1658,7 +1658,7 @@ const RULE_LABELS = {
   'club-self-count': '자율동아리 개수', 'club-self-desc': '자율동아리 설명', 'vol-hours': '봉사 1일 8시간 초과', 'vol-day-sum': '봉사 하루 합계 초과',
   'vol-blood': '헌혈 시간', 'vol-blood-count': '헌혈 횟수', 'vol-absent': '결석한 날의 봉사', 'vol-plan12': '1, 2학년 학교계획 봉사', 'vol-plan3-miss': '3학년 학교계획 봉사 빠짐',
   'vol-weekday': '평일 봉사 시간', 'vol-club': '동아리 봉사', 'read-sem': '독서 학기 표시', 'read-author': '독서 저자 빈칸', 'read-comma': '독서 쉼표',
-  'read-format': '독서 형식', 'read-dup': '같은 책 두 번', 'subj-attitude': '세특: 활동 없이 태도만 쓴 문장', 'subj-noact': '세특: 활동 낱말 없음',
+  'read-format': '독서 형식', 'read-dup': '같은 책 두 번', 'read-mismatch': '같은 책인데 학생마다 저자나 제목이 다름', 'subj-attitude': '세특: 활동 없이 태도만 쓴 문장', 'subj-noact': '세특: 활동 낱말 없음',
   'beh-short': '행특 분량 적음', 'beh-auto-sim': '행특과 자율자치 비슷함', 'nuga': '누가기록 있음',
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
@@ -2872,7 +2872,7 @@ function readBooks(text) {
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (c === '(') depth++; else if (c === ')') depth = Math.max(0, depth - 1);
-    else if ((c === ',' || c === '，') && depth === 0) { push(start, i); start = i + 1; }
+    else if ((c === ',' || c === '，' || c === '\n') && depth === 0) { push(start, i); start = i + 1; }   // 칸 안 줄바꿈도 책 사이로 본다
   }
   push(start, t.length);
   return out;
@@ -2895,7 +2895,8 @@ function checkReading(st, field, ctx) {
   const books = readBooks(body);
   const badFmt = books.filter(b => !b.author && b.author !== '');
   for (const b of books) {
-    if (b.author != null && /[()]/.test(b.title)) { ctx.add(st, field, { sev: 'error', rule: 'read-comma', reason: '여러 권은 쉼표로 나눠요', suggest: '책(저자), 책(저자)', ranges: [[b.s, b.e]] }); continue; }
+    // 제목 앞 괄호('(시민과학자 다카기 진자부로 선생님의)원소 이야기')와 제목 끝 괄호('(개정판)')는 도서명의 일부. ')' 뒤에 다른 글이 이어질 때만 쉼표가 빠진 것으로 본다
+    if (b.author != null && /\)\s*[^\s,，]/.test(b.title.replace(/^\s*\([^()]*\)\s*/, ''))) { ctx.add(st, field, { sev: 'error', rule: 'read-comma', reason: '여러 권은 쉼표로 나눠요', suggest: '책(저자), 책(저자)', ranges: [[b.s, b.e]] }); continue; }
     if (b.author === '' ) ctx.add(st, field, { sev: 'error', rule: 'read-author', reason: `저자가 비어 있어요 ('${b.raw}')`, suggest: '도서명(저자)', ranges: [[b.s, b.e]] });
     else if (b.author == null) {
       // 쉼표 없이 두 권을 이어 쓴 경우: 책(저자) 책(저자)
@@ -3227,6 +3228,52 @@ function whoList(others) {
   const shown = others.slice(0, 3).map(o => `${o.h} ${o.name || ''}`.trim());
   return shown.join(', ') + (others.length > 3 ? ` 외 ${others.length - 3}명` : '');
 }
+/* 교차 대조: 같은 책을 학생마다 다르게 적었는지 (사용자 요청 2026-12-17)
+   실제 책 목록은 없으니(인터넷, AI를 쓰지 않음) 불러온 학생들끼리 견줘서 적은 쪽을 짚는다
+   1) 제목이 같은데 저자가 다름  2) 저자가 같은데 제목이 조금 다름(오타). 권수만 다른 책(수학 귀신 1, 2)은 다른 책 */
+const BOOK_AUTHOR_NOISE = /\s*(?:외|등|지음|글|저|엮음|편저|편|옮김|역|그림)\s*$/;
+const BOOK_VOLUME_END = /(?:\d+|[상중하]|[上中下])(?:권)?$/;
+function bookTitleKey(t) { return stripForCompare(String(t || '').replace(/^\s*\([^()]*\)\s*/, '')); }
+function bookAuthorKey(a) { return String(a || '').split(/[,，]/).map(x => stripForCompare(x.replace(BOOK_AUTHOR_NOISE, ''))).filter(Boolean).join(','); }
+function crossBooks(students, ctx) {
+  const all = [];
+  for (const st of students) for (const f of ctx.fieldsMap.get(st.h) || []) {
+    if (f.item !== 'reading' || !f.text) continue;
+    const body = f.text.replace(/\(\s*[12]\s*학기\s*\)/g, m => ',' + ' '.repeat(m.length - 1));
+    for (const b of readBooks(body)) {
+      if (!b.author) continue;
+      const tk = bookTitleKey(b.title), ak = bookAuthorKey(b.author);
+      if (tk.length >= 2 && ak) all.push({ st, f, b, tk, ak });
+    }
+  }
+  const flagged = new Set();
+  const byT = new Map(); for (const x of all) { if (!byT.has(x.tk)) byT.set(x.tk, []); byT.get(x.tk).push(x); }
+  for (const list of byT.values()) {
+    const cnt = new Map(); for (const x of list) cnt.set(x.ak, (cnt.get(x.ak) || 0) + 1);
+    if (cnt.size < 2) continue;
+    const top = Math.max(...cnt.values()); const tops = [...cnt].filter(([, n]) => n === top);
+    const shown = (ak) => list.find(x => x.ak === ak).b.author;
+    const summary = [...cnt].sort((a, b) => b[1] - a[1]).map(([ak, n]) => `${shown(ak)} ${n}명`).join(', ');
+    for (const x of list) {
+      if (tops.length === 1 && cnt.get(x.ak) === top) continue;   // 많이 적은 쪽은 그대로, 같으면 둘 다 짚음
+      flagged.add(x);
+      ctx.add(x.st, x.f, { sev: 'warn', rule: 'read-mismatch', reason: `같은 책의 저자를 학생마다 다르게 적었어요 (${summary}). 실제 책의 저자를 확인해요`, suggest: tops.length === 1 ? shown(tops[0][0]) : '', ranges: [[x.b.s, x.b.e]] });
+    }
+  }
+  const byA = new Map(); for (const x of all) { if (!byA.has(x.ak)) byA.set(x.ak, new Map()); const m = byA.get(x.ak); if (!m.has(x.tk)) m.set(x.tk, []); m.get(x.tk).push(x); }
+  for (const titles of byA.values()) {
+    if (titles.size < 2) continue;
+    for (const [tk, list] of titles) {
+      const near = [...titles].filter(([tk2, l2]) => tk2 !== tk && l2.length > list.length && Math.min(tk.length, tk2.length) >= 4 && (simRatio(tk, tk2) >= 0.8 || levenshtein(tk, tk2) === 1)
+        && tk.replace(BOOK_VOLUME_END, '') !== tk2.replace(BOOK_VOLUME_END, '')).sort((a, b) => b[1].length - a[1].length)[0];
+      if (!near) continue;
+      for (const x of list) {
+        if (flagged.has(x)) continue; flagged.add(x);
+        ctx.add(x.st, x.f, { sev: 'warn', rule: 'read-mismatch', reason: `같은 저자의 책 제목이 다른 학생과 조금 달라요 ('${near[1][0].b.title}' ${near[1].length}명). 실제 책 제목을 확인해요`, suggest: near[1][0].b.title, ranges: [[x.b.s, x.b.e]] });
+      }
+    }
+  }
+}
 function crossDuplicates(students, ctx) {
   const { C } = ctx;
   const minLen = +C.B.dupMinChars || 10, sim = +C.B.simWarn || 0.6;
@@ -3297,6 +3344,7 @@ function runChecks(state) {
     catch (e) { ctx.add(st, null, { item: 'personal', sev: 'manual', rule: 'engine', reason: '이 학생 자료를 검사하다 문제가 생겼어요: ' + e.message, ranges: [], match: '', keyExtra: 'engine' }); console.error(e); }
   }
   crossDuplicates(students, ctx);
+  crossBooks(students, ctx);
   // 같은 키 겹침 정리, 숨긴 검사 빼기
   const seen = new Map();
   const out = []; const hiddenCounts = {};
@@ -3849,7 +3897,9 @@ function parseNeisRows(rows, opts) {
     if (!startsRecord) {                                             // 앞 줄에서 이어지는 내용 (쪽 넘김, 진로 특기사항)
       if (last && text) {
         if (last.text) {
-          if (opts.exactJoin) {
+          // 독서는 NEIS 엑셀이 책(기록)마다 줄을 나눠 적는다. 앞 줄이 '책(저자)'로 끝나면 쉼표로 잇는다 (공백으로 이으면 '쉼표 없음'으로 잘못 잡힘, 2026-12-17)
+          if (last.item === 'reading' && /[^,，(\s][^,，(]*\([^()]+\)\s*$/.test(last.text) && !/^\s*[,，]/.test(text)) last.text = last.text.replace(/\s+$/, '') + ', ';
+          else if (opts.exactJoin) {
             // 엑셀은 쪽 경계의 공백을 칸 끝(또는 앞)에 그대로 남긴다: 공백이 있었을 때만 띄우고, 없으면 붙인다 ('표준화검사 해|석' → 해석)
             // 앞 글이 문장 끝(. 또는 괄호)이면 줄마다 따로 적힌 기록이라 띄운다 (동아리 기록 여럿)
             const sp = last.endSp || /^\s/.test(rawText) || /[.!?)\]]$/.test(last.text);
