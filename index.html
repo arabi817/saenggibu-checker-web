@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-17)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-21)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
@@ -2824,16 +2824,22 @@ function checkAttendance(st, field, ctx) {
 function checkAward(st, field, ctx) {
   const { C } = ctx; const name = field.text.trim(); const a = field.ref || {};
   if (!name) return;
-  const exact = C.awards.find(x => x.name === name);
+  // 참가부문은 수상명 뒤 ( ) 안에 쓴다 (기재요령 본문 63쪽: 과학탐구대회(과학상상화그리기부문), 과학탐구대회(실험부문, 공동수상, 3인))
+  const paren = /\(([^()]*)\)$/.exec(name);
+  const base = paren ? name.slice(0, paren.index) : name, tail = paren ? paren[0] : '';
+  const exact = C.awards.find(x => x.name === name) || (paren && C.awards.find(x => x.name === base));
   const outside = /(교육감|교육장|구청장|시장|장관|국회의원|총장|표창|감사장|공로상)/.test(name + ' ' + (a.org || ''));
   if (outside) { ctx.add(st, field, { sev: 'error', rule: 'award-outside', reason: '교외상은 기재할 수 없어요', ranges: [[0, field.text.length]] }); return; }
   if (!exact) {
-    const loose = C.awards.find(x => stripSpaces(x.name) === stripSpaces(name));
+    const loose = C.awards.find(x => stripSpaces(x.name) === stripSpaces(base) || stripSpaces(x.name) === stripSpaces(name));
     let best = loose;
-    if (!best) { let sc = 0; for (const x of C.awards) { const s = simRatio(stripSpaces(name), stripSpaces(x.name)); if (s > sc) { sc = s; best = s >= 0.5 ? x : best; } } }
-    ctx.add(st, field, { sev: 'error', rule: 'award-name', reason: loose ? '수상명 띄어쓰기가 교내상 목록과 달라요' : '교내상 목록에 없는 수상명이에요 (띄어쓰기 포함 정확히)', suggest: best ? best.name : '', ranges: [[0, field.text.length]] });
+    if (!best) { let sc = 0; for (const x of C.awards) { const s = simRatio(stripSpaces(base), stripSpaces(x.name)); if (s > sc) { sc = s; best = s >= 0.5 ? x : best; } } }
+    const sug = best ? (best.name === name || stripSpaces(best.name) === stripSpaces(name) ? best.name : best.name + tail) : '';
+    ctx.add(st, field, { sev: 'error', rule: 'award-name', reason: loose ? '수상명 띄어쓰기가 교내상 목록과 달라요' : '교내상 목록에 없는 수상명이에요 (띄어쓰기 포함 정확히)', suggest: sug, ranges: [[0, field.text.length]] });
     return;
   }
+  // 참가 '부분'은 '부문'의 잘못 (예: 교내 백일장(산문 부분))
+  if (paren) { const pm = /부분(?=\s*(?:,|$))/.exec(paren[1]); if (pm) { const at = paren.index + 1 + pm.index; ctx.add(st, field, { sev: 'warn', rule: 'award-name', reason: "참가 부문은 '부분'이 아니라 '부문'으로 써요", suggest: '부문', ranges: [[at, at + 2]] }); } }
   if (a.date && exact.sem) {
     const sem = a.date <= C.semSplit ? '1' : '2';
     if (sem !== exact.sem) ctx.add(st, field, { sev: 'warn', rule: 'award-sem', reason: `수상일 ${dotOf(a.date)}이 ${exact.sem}학기 상과 맞지 않아요`, ranges: [[0, field.text.length]] });
@@ -3840,6 +3846,8 @@ const NEIS_HEADS = [
   [/^자율(·|ㆍ)?(자치)?활동특기사항$/, 'text:auto'], [/^동아리활동특기사항$/, 'text:club'], [/^진로활동특기사항$/, 'text:career'],
   [/^특기사항$/, 'text'], [/^희망분야$|^진로희망/, 'hope'], [/^일자|기간$/, 'date'], [/^장소|주관기관/, 'place'],
   [/^활동내용$/, 'text:volunteer'], [/^수상명$/, 'award'], [/^등급/, 'level'], [/^수상연월일$/, 'date'], [/^수여기관$/, 'org'],
+  // 수상경력 보고서: '학년(학기)'는 칸 둘을 합친 머리칸(학년, 학기). 상을 받은 학년이라 학번에 쓰지 않는다 (학번은 'N학년 N반' 줄로)
+  [/^학년\(학기\)$/, 'agrade'], [/^참가대상/, 'target'],
   [/^수업일수$/, 'days'], [/^누계시간$/, 'skip'],
   // 과목세특 내려받기(학년도, 학기, 학년, 반/번호, 학생개인번호, 성명, 과목명, 세부능력 및 특기사항). 학생개인번호는 읽지 않는다
   [/^학년도$/, 'skip'], [/^반\/?번호$/, 'clsnum'], [/^(학생)?개인번호$/, 'skip'],
@@ -3874,6 +3882,7 @@ function parseNeisRows(rows, opts) {
       if (prevHeader && map) heads.forEach((h, i) => { if (h) map[i] = h; });
       else {
         map = heads.slice();
+        const ag = map.indexOf('agrade'); if (ag >= 0 && !cells[ag + 1] && !map[ag + 1]) map[ag + 1] = 'asem';
         // 내용 칸 이름이 다르면 가장 오른쪽의 머리칸을 내용으로 본다 (아래 머리줄이 있으면 덮어씀)
         if (!map.some(h => h && h.startsWith('text'))) { const i = cells.findLastIndex((x, j) => x && !heads[j]); if (i >= 0) map[i] = 'text'; }
       }
@@ -3886,7 +3895,9 @@ function parseNeisRows(rows, opts) {
     const mapped = map.map((h, i) => h ? (cells[i] || '') : '').filter(Boolean);
     if (!mapped.length) continue;                                    // 바깥 칸만 있는 줄
     let num = neisNum(get('num')); const name = get('name');
-    for (const k of ['subject', 'grade', 'sem', 'area', 'cls']) { const v = get(k); if (v) carry[k] = v; }
+    for (const k of ['subject', 'grade', 'sem', 'area', 'cls', 'agrade', 'asem']) { const v = get(k); if (v) carry[k] = v; }
+    // 수상경력 보고서: 학생 첫 줄에만 번호, 이름이 있고 아래 줄은 같은 학생의 다른 상. 수상명이 있는 줄은 모두 새 기록
+    const awardMode = map.includes('award') && !map.some(h => h && h.startsWith('text'));
     // '반/번호' 한 칸 (예: 3/1)
     const cn = /^(\d{1,2})\s*[\/\-]\s*(\d{1,2})$/.exec(get('clsnum'));
     if (cn) { carry.cls = cn[1]; num = +cn[2]; }
@@ -3906,7 +3917,7 @@ function parseNeisRows(rows, opts) {
     const area = get('area');
     const pageRepeat = isStudentRow && !!last && last.h === cur.h && (carry.area || '') === (last.area || '') && (carry.subject || '') === (last.subject || '')
       && neisNum(carry.sem) === last.sem && !/^희망분야$/.test(text.replace(/\s/g, ''));
-    const startsRecord = (isStudentRow && !pageRepeat) || (!!area && (!last || last.h !== cur.h || area !== last.area));
+    const startsRecord = (awardMode && !!get('award') && !!cur.h) || (isStudentRow && !pageRepeat) || (!!area && (!last || last.h !== cur.h || area !== last.area));
     if (!startsRecord) {                                             // 앞 줄에서 이어지는 내용 (쪽 넘김, 진로 특기사항)
       if (last && text) {
         if (last.text) {
@@ -3929,9 +3940,10 @@ function parseNeisRows(rows, opts) {
     let hope = get('hope');
     if (/^희망분야$/.test(text.replace(/\s/g, ''))) { const ti = map.indexOf(textKey); hope = (cells[ti + 1] || '').trim(); text = ''; }
     else { const hm = /^희망\s*분야\s*[:：]?\s*(.*)$/.exec(text.split('\n')[0]); if (hm && carry.area && /진로/.test(carry.area)) { hope = hm[1].trim(); text = text.split('\n').slice(1).join('\n').trim(); } }
-    last = { h: cur.h, name: cur.name, item: textKey.includes(':') ? textKey.split(':')[1] : (opts.item || itemFromWord(carry.area) || null),
+    last = { h: cur.h, name: cur.name, item: textKey.includes(':') ? textKey.split(':')[1] : awardMode ? 'awards' : (opts.item || itemFromWord(carry.area) || null),
       subject: carry.subject || '', sem: neisNum(carry.sem), area: carry.area || '', text: maskPersonal(text), hours: get('hours').replace(/^[·ㆍ.\-]$/, ''),
       hope, date: get('date'), place: get('place'), award: get('award'), level: get('level'), org: get('org'), days: get('days'), hasHope: !!hope || /진로/.test(carry.area || ''),
+      agrade: neisNum(carry.agrade), asem: neisNum(carry.asem), target: get('target'),
       endSp: !!text && /\s$/.test(rawText) };
     recs.push(last);
   }
@@ -3941,7 +3953,7 @@ function parseNeisRows(rows, opts) {
 function neisRecsToStudents(recs, opts) {
   const year = (opts && opts.year) || 2026;
   const by = new Map(); const notes = [];
-  let noH = 0; const emptySubj = new Set();
+  let noH = 0, pastAwards = 0; const emptySubj = new Set();
   for (const x of recs) {
     if (!isH(x.h)) { noH++; continue; }
     // 아직 쓰지 않은 세특(빈 칸)은 넣지 않는다
@@ -3959,7 +3971,10 @@ function neisRecsToStudents(recs, opts) {
       const [a, b] = String(x.date).split(/\s*[-~]\s*(?=\d{4})/);
       (st.volunteer = st.volunteer || []).push({ date: parseLooseDate(a, year), dateEnd: b ? parseLooseDate(b, year) : null, dateText: x.date, place: x.place, content: x.text, hours: x.hours });
     } else if (it === 'awards') {
-      (st.awards = st.awards || []).push({ name: x.award || x.text, level: x.level, date: parseLooseDate(x.date, year), org: x.org });
+      // 수상경력 보고서는 지난 학년 상까지 함께 나온다. 지난 학년 기록은 마감되어 고칠 수 없고 교내상 목록도 올해 것이라 뺀다
+      st.awards = st.awards || [];
+      if (x.agrade && x.agrade !== +String(x.h)[0]) pastAwards++;
+      else if (x.award || x.text) st.awards.push({ name: x.award || x.text, level: x.level, date: parseLooseDate(x.date, year), org: x.org, target: x.target || '', sem: x.asem || null });
     } else if (['auto', 'club', 'career', 'behavior', 'free'].includes(it)) {
       if (st[it]) { st[it].text = (st[it].text + ' ' + x.text).trim(); }
       else { st[it] = withWraps({ text: x.text, hours: x.hours }); if (it === 'career' && x.hasHope) st[it].hope = x.hope || ''; }
@@ -3975,6 +3990,7 @@ function neisRecsToStudents(recs, opts) {
     }
   }
   if (noH) notes.push(`반이나 번호를 알 수 없는 줄 ${noH}개는 뺐어요`);
+  if (pastAwards) notes.push(`지난 학년 수상 ${pastAwards}건은 빼고 올해 학년 수상만 넣었어요`);
   const emptyOnly = [...emptySubj].filter(h => !by.has(h)).length;
   if (emptyOnly) notes.push(`세특이 비어 있는 학생 ${emptyOnly}명은 넣지 않았어요`);
   return { students: [...by.values()], notes };
@@ -4015,7 +4031,7 @@ const HEAD_GUESS = [
   [/^학번$|학적번호/, 'h'], [/^번호$|^번$/, 'num'], [/성명|이름/, 'name'], [/^학년$/, 'grade'], [/^반$/, 'cls'],
   [/^영역$|항목/, 'item'], [/과목|교과|영역명/, 'subject'], [/희망/, 'hope'], [/수업일수/, 'days'],
   [/질병/, 'abs1'], [/미인정/, 'abs2'], [/^기타/, 'abs3'], [/수상명/, 'award'], [/등급|^위$/, 'level'], [/수여/, 'org'],
-  [/학적사항/, 'changes'], [/누계|byte|바이트|글자|입력자|비고/, 'skip'], [/시간|시수/, 'hours'], [/일자|기간|날짜|일시/, 'date'],
+  [/학적사항/, 'changes'], [/누계|byte|바이트|글자|입력자|비고|참가대상|^학년\(학기\)$/, 'skip'], [/시간|시수/, 'hours'], [/일자|기간|날짜|일시|연월일/, 'date'],
   [/장소|주관|기관/, 'place'], [/특기사항|내용|세부능력|독서|행동특성|종합의견|활동/, 'text'],
 ];
 function guessRoles(rows) {
@@ -4063,6 +4079,7 @@ function buildFromTable(rows, roles, header, opts) {
     const g = +(col(r, 'grade').replace(/\D/g, '') || opts.grade || 0), c = +(col(r, 'cls').replace(/\D/g, '') || opts.cls || 0);
     if (!isH(h) && num && g && c) h = makeH(g, c, +num);
     const idEmpty = !col(r, 'h') && !num && !col(r, 'name');
+    if (idEmpty && last && col(r, 'award')) { last = Object.assign({}, last, { award: col(r, 'award'), level: col(r, 'level'), date: col(r, 'date'), org: col(r, 'org'), text: '' }); recs.push(last); continue; }   // 같은 학생의 다른 상
     if (idEmpty && last) { const t = col(r, 'text'); if (t) last.text += '\n' + t; continue; }   // 칸 안 줄바꿈이 줄로 나뉜 경우
     if (!isH(h)) { if (r.some(x => x)) notes.push(`학번을 알 수 없는 줄: ${r.filter(Boolean).slice(0, 3).join(' ')}`); last = null; continue; }
     last = { h, name: col(r, 'name'), item: has('item') ? itemFromWord(col(r, 'item')) || opts.item : opts.item, subject: col(r, 'subject') || opts.subject || '', text: maskPersonal(col(r, 'text')), hope: col(r, 'hope'), hours: col(r, 'hours'), date: col(r, 'date'), place: col(r, 'place'), days: col(r, 'days'), abs: [col(r, 'abs1'), col(r, 'abs2'), col(r, 'abs3')], award: col(r, 'award'), level: col(r, 'level'), org: col(r, 'org'), changes: col(r, 'changes'), hasHope: has('hope') };
