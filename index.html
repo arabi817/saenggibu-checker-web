@@ -4740,7 +4740,7 @@ function listHtml() {
       <select data-act="status-f" aria-label="점검 상태">${['all', ...STATUS.map(s => s.key)].map(k => `<option value="${k}" ${u.status === k ? 'selected' : ''}>${k === 'all' ? '모든 상태' : STATUS_LABEL[k]}</option>`).join('')}</select>
       <input type="search" data-act="q" value="${escHtml(u.q)}" placeholder="학번, 이름, 사유로 찾기" aria-label="학번, 이름, 사유로 찾기">
       <button class="dt-btn dt-btn--weak dt-btn--s" data-act="rule-picker">${IC.filter}검사 종류${(App.state.rules.hiddenRules || []).length ? ` (숨김 ${(App.state.rules.hiddenRules || []).length})` : ''}</button>
-      ${hasBooks() ? `<button class="dt-btn dt-btn--weak dt-btn--s" data-act="books">${IC.book}책 확인</button>` : ''}
+      <button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="books">${IC.book}책 확인</button>
       <span class="spacer"></span>
       ${bulkN ? `<button class="dt-btn dt-btn--outline dt-btn--s" data-act="bulk-ok">지적 없는 ${bulkN}개 항목을 이상 없음으로 표시</button>` : ''}
     </div>
@@ -4838,7 +4838,7 @@ function detailHtml(h) {
     const fl = ifs.length ? `<ul class="flist">${ifs.map(f => `<li><span>${sevHtml(f.sev)}</span><span>${escHtml(f.reason)}${f.suggest ? ` <span class="sg">바꿀 말: ${escHtml(f.suggest)}</span>` : ''}${f.others ? `<span class="oth"> 함께 쓴 학생: ${f.others.map(o => `<button data-act="stu" data-h="${o.h}">${o.h} ${escHtml(o.name || '')}${o.sim ? ` ${Math.round(o.sim * 100)}%` : ''}</button>`).join(', ')}</span>` : ''}</span><button class="icon-btn" data-act="hide-rule" data-rule="${escHtml(f.rule)}" aria-label="${escHtml(ruleLabel(f.rule))} 검사 숨기기" title="이 종류 숨기기">${IC.eyeOff}</button></li>`).join('')}</ul>` : '';
     const lenTop = single ? lenHtml(flds[0].text, flds[0].limit) : '';
     const stSel = `<select data-act="status" data-h="${h}" data-item="${it}" aria-label="${itemLong(it, st.grade)} 점검 상태">${STATUS.map(s => `<option value="${s.key}" ${statusOf(h, it) === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}</select>`;
-    cards.push(`<section class="icard" id="card-${it}" aria-label="${itemLong(it, st.grade)}"><div class="icard-h"><h3>${itemLong(it, st.grade)}</h3>${lenTop}${stSel}</div>${body}${fl}</section>`);
+    cards.push(`<section class="icard" id="card-${it}" aria-label="${itemLong(it, st.grade)}"><div class="icard-h"><h3>${itemLong(it, st.grade)}</h3>${lenTop}${it === 'reading' ? `<button class="dt-btn dt-btn--brand-weak dt-btn--s" data-act="books">${IC.book}책 확인</button>` : ''}${stSel}</div>${body}${fl}</section>`);
   }
   const r = rv(h);
   const ck = checklistFor(st);
@@ -5602,7 +5602,8 @@ const BK = { run: null, err: '', keyEdit: false };
 
 function nlKey() { try { return (localStorage.getItem(NL_KEY_STORE) || '').trim(); } catch (e) { return ''; } }
 function setNlKey(v) { try { if (v) localStorage.setItem(NL_KEY_STORE, v); else localStorage.removeItem(NL_KEY_STORE); return true; } catch (e) { return false; } }
-function hasBooks() { return scopeStudents().some(st => (App.res.fieldsByH.get(st.h) || []).some(f => f.item === 'reading' && f.text)); }
+/* 독서활동이 있는 반 [{ g, c }] */
+function bookClasses() { return [...App.agg.values()].filter(a => a.hs.some(h => (App.res.fieldsByH.get(h) || []).some(f => f.item === 'reading' && f.text))).sort((a, b) => a.g - b.g || a.c - b.c); }
 
 /* ---------- 도서관에 묻기 ---------- */
 function nlAsk(key, run) {
@@ -5667,8 +5668,19 @@ function bookLists() {
   for (const b of all) { const r = found[b.k]; if (r && r.v === 'ok') ok.push(b); else if (b.skip) self.push(b); else (r ? bad : todo).push(b); }
   return { found, all, bad, ok, todo, self };
 }
+/* 고른 반에 독서활동이 없을 때: 단추는 늘 보이게 하고, 여기서 어디에 있는지 알려 준다 */
+function drawNoBooks() {
+  const cs = bookClasses(), to = cs.find(a => a.g === App.ui.g) || cs[0]; const names = cs.slice(0, 12).map(a => `${a.g}학년 ${a.c}반`).join(', ') + (cs.length > 12 ? ` 등 ${cs.length}개 반` : '');
+  return `<div class="bookdlg"><h2>책 확인</h2>
+    <p>독서활동의 책 제목과 지은이가 맞는지 국립중앙도서관 목록에서 찾아보는 곳이에요.</p>
+    <p>${cs.length ? `${escHtml(scopeLabel())}에는 불러온 독서활동이 없어요. 독서활동이 있는 반은 ${names}이에요.` : '아직 불러온 독서활동이 없어요. NEIS 독서활동 화면에서 엑셀로 내려받아 불러오면 여기에 책 목록이 나와요.'}</p>
+    <div class="acts"><button type="button" class="dt-btn dt-btn--weak" data-act="bk2-close">닫기</button><button type="button" class="dt-btn ${to ? 'dt-btn--weak' : 'dt-btn--primary'}" data-act="bk2-import">독서활동 불러오기</button>${to ? `<button type="button" class="dt-btn dt-btn--primary" data-act="bk2-goto" data-g="${to.g}" data-c="${to.c}">${to.g}학년 ${to.c}반 책 보기</button>` : ''}</div></div>`;
+}
+function showBookDlg(d) { if (!d.open) { d.addEventListener('close', () => { stopBooks('close'); BK.keyEdit = false; BK.err = ''; }, { once: true }); d.showModal(); } }
 function drawBooks() {
-  const d = $('#dlg'); const L = bookLists(); const key = nlKey(); const run = BK.run;
+  const d = $('#dlg'); const L = bookLists();
+  if (!L.all.length && !BK.run) { d.innerHTML = drawNoBooks(); showBookDlg(d); return; }
+  const key = nlKey(); const run = BK.run;
   const opened = new Map([...d.querySelectorAll('.bk-g')].map(x => [x.querySelector('summary').textContent.replace(/\s*\d+권$/, ''), x.open]));
   const box = d.querySelector('.bk-list'); const top = box ? box.scrollTop : 0;
   const isOpen = (t, def) => (opened.has(t) ? opened.get(t) : def);
@@ -5697,11 +5709,11 @@ function drawBooks() {
     <p class="hint">도서관에는 책 제목과 지은이만 보내요. 학생 이름과 학번은 보내지 않아요.</p>
     ${run ? `<div class="bk-prog" role="status"><span id="bkProg"></span><div class="h-meter"><i id="bkBar"></i></div></div>` : keyBox}
     ${BK.err ? `<div class="note warn" role="alert">${IC.alert}<div>${escHtml(BK.err)}</div></div>` : ''}
-    <div class="bk-list" tabindex="-1">${groups || '<p class="muted">읽을 수 있는 책이 없어요</p>'}</div>
+    <div class="bk-list" tabindex="-1">${groups}</div>
     <div class="acts"><button type="button" class="dt-btn dt-btn--weak" data-act="bk2-close">닫기</button>${main}</div></div>`;
   if (run) drawBookProgress();
   const nb = d.querySelector('.bk-list'); if (nb) nb.scrollTop = top;
-  if (!d.open) { d.addEventListener('close', () => { stopBooks('close'); BK.keyEdit = false; BK.err = ''; }, { once: true }); d.showModal(); }
+  showBookDlg(d);
 }
 function drawBookProgress() {
   const r = BK.run, t = $('#bkProg'), b = $('#bkBar'); if (!r || !t || !b) return;
@@ -5716,6 +5728,8 @@ function bookAct(a, el) {
   const found = App.state.books = App.state.books || {}; const L = bookLists(); const b = L.all.find(x => x.k === el.dataset.b);
   switch (a.slice(4)) {
     case 'close': $('#dlg').close(); break;
+    case 'goto': Object.assign(App.ui, { g: +el.dataset.g, c: +el.dataset.c, h: null, view: 'list', limit: 300 }); render(); drawBooks(); $('#dlg [data-act="bk2-close"]').focus(); break;
+    case 'import': $('#dlg').close(); App.ui.tab = 'import'; render(); break;
     case 'run': runBooks(L.todo); break;
     case 'again': runBooks(L.bad); break;
     case 'stop': stopBooks('user'); break;
@@ -5957,7 +5971,7 @@ const FAQ = [
   ['다른 컴퓨터에서 이어서 하려면요?', '오른쪽 위 [백업]에서 백업 파일을 내려받고, 다른 컴퓨터에서 [백업 파일 불러오기]로 열어요. 백업 파일에는 학생 정보가 들어 있으니 안전한 곳에 보관해요.'],
   ['다 쓴 자료는 어떻게 지우나요?', '한 반씩 지울 때는 [불러오기] 아래 목록의 [이 반 자료 지우기], 모두 지울 때는 [백업]의 [이 브라우저의 모든 자료 지우기]를 눌러요. 지운 자료는 되돌릴 수 없어요.'],
   ['PDF를 넣었더니 읽을 수 없다고 나와요.', 'NEIS에서 내려받은 PDF는 글자가 그림으로 저장돼 있어요. [엑셀내려받기]로 받거나, 출력 화면의 [저장]에서 XLS로 받아 넣어 주세요.'],
-  ['독서활동의 책 제목과 지은이가 맞는지 볼 수 있나요?', '[점검]의 지적 표 위에 있는 [책 확인]을 눌러요. 국립중앙도서관 ISBN 목록과 견줘 제목이나 지은이가 다른 책을 알려 줘요. 도서관에서 받은 인증키가 필요하고, 없으면 제목을 복사해 도서관 검색 페이지에서 직접 찾아볼 수 있어요.'],
+  ['독서활동의 책 제목과 지은이가 맞는지 볼 수 있나요?', '독서활동을 불러온 뒤 [점검]의 지적 표 위나 학생 화면의 독서활동 칸에 있는 [책 확인]을 눌러요. 국립중앙도서관 ISBN 목록과 견줘 제목이나 지은이가 다른 책을 알려 줘요. 도서관에서 받은 인증키가 필요하고, 없으면 제목을 복사해 도서관 검색 페이지에서 직접 찾아볼 수 있어요.'],
   ['금지어나 글자수 기준을 바꾸고 싶어요.', '[규칙 설정]에서 바꿀 수 있어요. 바꾸면 바로 다시 검사하고, 이 브라우저에 저장돼요.'],
   ['다른 선생님도 같이 써도 되나요?', '이 앱 주소를 알려 주면 돼요. 자료는 각자 브라우저에만 저장돼서 서로 섞이지 않아요.'],
   ['새로 고친 기능이 보이지 않아요.', 'Ctrl+F5로 새로 고침해요. 불러온 학생 자료는 지워지지 않아요.'],
