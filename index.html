@@ -2,8 +2,9 @@
 <html lang="ko" data-density="compact">
 <head>
 <meta charset="utf-8">
-<!-- 외부 전송 차단: 외부 서버 접속, 외부 스크립트, 양식 전송을 모두 막는다 (웹 주소로 열어도 학생 자료가 밖으로 나가지 않게) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<!-- 외부 전송 차단: 외부 서버 접속, 외부 스크립트, 양식 전송을 막는다 (웹 주소로 열어도 학생 자료가 밖으로 나가지 않게).
+     예외는 하나: 선생님이 [책 확인]에서 찾기를 누르면 책 제목과 지은이만 국립중앙도서관 ISBN 조회 주소로 보낸다 (books.js, bookui.js) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://www.nl.go.kr/seoji/SearchApi.do; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -11,8 +12,9 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-21)
-  학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 외부로 자료를 보내지 않는다.
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-22)
+  학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 학생 이름, 학번, 서술 내용을 외부로 보내지 않는다.
+  [책 확인]을 쓸 때만 책 제목과 지은이를 국립중앙도서관에 보내 ISBN 목록과 견준다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
 
   함께 들어 있는 것과 라이선스
@@ -1229,6 +1231,36 @@ div.nz-dim { display: grid; gap: var(--sp-2); }
   #printArea .sheet tr { break-inside: avoid; }
 }
 
+/* 책 확인 창 */
+dialog:has(.bookdlg) { width: min(46rem, calc(100% - 2rem)); }
+.bookdlg { display: flex; flex-direction: column; max-height: calc(100dvh - 6rem); min-height: 0; }
+.bookdlg > * { flex: none; }
+.bookdlg p.hint { color: var(--text-muted); font-size: var(--fs-small); }
+.bookdlg a { color: var(--accent-text); }
+.bookdlg .note { margin-top: var(--sp-3); }
+.bookdlg .linkish { margin-left: var(--sp-2); min-height: 1.75rem; }
+.bk-key { display: flex; gap: var(--sp-2); align-items: flex-end; margin-top: var(--sp-4); }
+.bk-key .field { flex: 1; min-width: 0; }
+.bk-prog { margin-top: var(--sp-4); }
+.bk-prog .h-meter { max-width: none; }
+.bookdlg h3 { font-size: inherit; font-weight: var(--fw-semibold); margin: var(--sp-4) 0 0; }
+.bookdlg h3 + .bk-key { margin-top: var(--sp-2); }
+.bk-sum { font-weight: var(--fw-semibold); }
+.bookdlg .bk-list { flex: 1 1 auto; min-height: 8rem; overflow: hidden auto; padding-right: var(--sp-3); margin-top: var(--sp-4); outline: none; }
+.bk-g summary { list-style: none; display: flex; align-items: center; gap: var(--sp-2); min-height: 2.75rem; font-weight: var(--fw-semibold); cursor: pointer; }
+.bk-g summary::-webkit-details-marker { display: none; }
+.bk-g summary svg.i { margin-left: auto; color: var(--text-muted); transition: transform var(--dur-fast) var(--ease); }
+.bk-g[open] summary svg.i { transform: rotate(180deg); }
+.bk-g summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
+.bk-g ul { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.bk-g li { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-2) 0; }
+.bk-m { flex: 1; min-width: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.bk-n { color: var(--text); }
+.bk-s { color: var(--positive); }
+.bk-s b { font-weight: var(--fw-semibold); }
+.bk-a { display: flex; flex: none; margin: -5px calc(var(--sp-3) * -1) 0 0; }
+@media (max-width: 743px) { .bk-g li { flex-wrap: wrap; } .bk-m { flex-basis: 100%; } .bk-a { margin: 0 0 0 calc(var(--sp-3) * -1); } .bk-key { flex-wrap: wrap; } }
+
 </style>
 </head>
 <body>
@@ -1657,7 +1689,7 @@ const RULE_LABELS = {
   'club-self-count': '자율동아리 개수', 'club-self-desc': '자율동아리 설명', 'vol-hours': '봉사 1일 8시간 초과', 'vol-day-sum': '봉사 하루 합계 초과',
   'vol-blood': '헌혈 시간', 'vol-blood-count': '헌혈 횟수', 'vol-absent': '결석한 날의 봉사', 'vol-plan12': '1, 2학년 학교계획 봉사', 'vol-plan3-miss': '3학년 학교계획 봉사 빠짐',
   'vol-weekday': '평일 봉사 시간', 'vol-club': '동아리 봉사', 'read-sem': '독서 학기 표시', 'read-author': '독서 저자 빈칸', 'read-comma': '독서 쉼표',
-  'read-format': '독서 형식', 'read-dup': '같은 책 두 번', 'read-mismatch': '같은 책인데 학생마다 저자나 제목이 다름', 'subj-attitude': '세특: 활동 없이 태도만 쓴 문장', 'subj-noact': '세특: 활동 낱말 없음',
+  'read-format': '독서 형식', 'read-dup': '같은 책 두 번', 'read-mismatch': '같은 책인데 학생마다 저자나 제목이 다름', 'read-lookup': '도서관 목록과 다른 책', 'subj-attitude': '세특: 활동 없이 태도만 쓴 문장', 'subj-noact': '세특: 활동 낱말 없음',
   'beh-short': '행특 분량 적음', 'beh-auto-sim': '행특과 자율자치 비슷함', 'nuga': '누가기록 있음',
   'space-double': '공백 두 칸 이상', 'space-ends': '앞뒤 공백', 'space-odd': '탭, 특수 공백', 'punct-double': '점, 쉼표 겹침',
   'space-before-punct': '마침표, 쉼표 앞 공백', 'space-after-punct': '마침표, 쉼표 뒤 띄어쓰기 없음', 'space-paren': '괄호 안쪽 공백',
@@ -3248,24 +3280,20 @@ function whoList(others) {
   return shown.join(', ') + (others.length > 3 ? ` 외 ${others.length - 3}명` : '');
 }
 /* 교차 대조: 같은 책을 학생마다 다르게 적었는지 (사용자 요청 2026-12-17)
-   실제 책 목록은 없으니(인터넷, AI를 쓰지 않음) 불러온 학생들끼리 견줘서 적은 쪽을 짚는다
+   [책 확인]으로 찾아보지 않은 책은 불러온 학생들끼리 견줘서 적은 쪽을 짚는다 (도서관과 견주기는 books.js)
    1) 제목이 같은데 저자가 다름  2) 저자가 같은데 제목이 조금 다름(오타). 권수만 다른 책(수학 귀신 1, 2)은 다른 책 */
 const BOOK_AUTHOR_NOISE = /\s*(?:외|등|지음|글|저|엮음|편저|편|옮김|역|그림)\s*$/;
 const BOOK_VOLUME_END = /(?:\d+|[상중하]|[上中下])(?:권)?$/;
 function bookTitleKey(t) { return stripForCompare(String(t || '').replace(/^\s*\([^()]*\)\s*/, '')); }
 function bookAuthorKey(a) { return String(a || '').split(/[,，]/).map(x => stripForCompare(x.replace(BOOK_AUTHOR_NOISE, ''))).filter(Boolean).join(','); }
-function crossBooks(students, ctx) {
+function crossBooks(students, ctx, found) {
   const all = [];
-  for (const st of students) for (const f of ctx.fieldsMap.get(st.h) || []) {
-    if (f.item !== 'reading' || !f.text) continue;
-    const body = f.text.replace(/\(\s*[12]\s*학기\s*\)/g, m => ',' + ' '.repeat(m.length - 1));
-    for (const b of readBooks(body)) {
-      if (!b.author) continue;
-      const tk = bookTitleKey(b.title), ak = bookAuthorKey(b.author);
-      if (tk.length >= 2 && ak) all.push({ st, f, b, tk, ak });
-    }
-  }
-  const flagged = new Set();
+  eachBook(students, ctx.fieldsMap, (st, f, b) => {
+    const tk = bookTitleKey(b.title), ak = bookAuthorKey(b.author);
+    if (tk.length >= 2 && ak) all.push({ st, f, b, tk, ak });
+  });
+  // 도서관에서 찾아본 책은 그 결과(read-lookup)를 따른다
+  const flagged = new Set(all.filter(x => found && found[bookKey(x.b.title, x.b.author)]));
   const byT = new Map(); for (const x of all) { if (!byT.has(x.tk)) byT.set(x.tk, []); byT.get(x.tk).push(x); }
   for (const list of byT.values()) {
     const cnt = new Map(); for (const x of list) cnt.set(x.ak, (cnt.get(x.ak) || 0) + 1);
@@ -3274,6 +3302,7 @@ function crossBooks(students, ctx) {
     const shown = (ak) => list.find(x => x.ak === ak).b.author;
     const summary = [...cnt].sort((a, b) => b[1] - a[1]).map(([ak, n]) => `${shown(ak)} ${n}명`).join(', ');
     for (const x of list) {
+      if (flagged.has(x)) continue;
       if (tops.length === 1 && cnt.get(x.ak) === top) continue;   // 많이 적은 쪽은 그대로, 같으면 둘 다 짚음
       flagged.add(x);
       ctx.add(x.st, x.f, { sev: 'warn', rule: 'read-mismatch', reason: `같은 책의 저자를 학생마다 다르게 적었어요 (${summary}). 실제 책의 저자를 확인해요`, suggest: tops.length === 1 ? shown(tops[0][0]) : '', ranges: [[x.b.s, x.b.e]] });
@@ -3363,7 +3392,8 @@ function runChecks(state) {
     catch (e) { ctx.add(st, null, { item: 'personal', sev: 'manual', rule: 'engine', reason: '이 학생 자료를 검사하다 문제가 생겼어요: ' + e.message, ranges: [], match: '', keyExtra: 'engine' }); console.error(e); }
   }
   crossDuplicates(students, ctx);
-  crossBooks(students, ctx);
+  crossBooks(students, ctx, state.books);
+  checkBookLookup(students, ctx, state.books);
   // 같은 키 겹침 정리, 숨긴 검사 빼기
   const seen = new Map();
   const out = []; const hiddenCounts = {};
@@ -3378,6 +3408,200 @@ function runChecks(state) {
   const byH = new Map();
   for (const f of out) { if (!byH.has(f.h)) byH.set(f.h, []); byH.get(f.h).push(f); }
   return { findings: out, byH, C, fieldsByH: ctx.fieldsMap, hiddenCounts };
+}
+
+/* ===== books.js ===== */
+/* =====================================================================
+   독서: 국립중앙도서관 ISBN 서지정보와 책 제목, 지은이 견주기 (2026-12-22 사용자 요청)
+   - 선생님이 [책 확인]에서 찾기를 누를 때만 묻는다. 보내는 것은 책 제목과 지은이뿐이고 학생 이름, 학번은 보내지 않는다.
+   - 접속할 수 있는 주소는 shell.html의 CSP가 아래 NL_API 하나로 묶는다. 주소를 바꾸면 CSP도 함께 바꾼다.
+   - 이 파일에는 화면 코드가 없다(시험에서 그대로 불러 씀). 화면은 bookui.js.
+   ===================================================================== */
+const NL_API = 'https://www.nl.go.kr/seoji/SearchApi.do';
+
+function bookKey(title, author) { return `${title}(${author})`.replace(/\s+/g, ' ').trim(); }
+
+/* 독서 칸의 책을 하나씩 돌려 준다. 학기 표시 '(1학기)'는 묶음 구분자로 본다 */
+function eachBook(students, fieldsMap, fn) {
+  for (const st of students) for (const f of fieldsMap.get(st.h) || []) {
+    if (f.item !== 'reading' || !f.text) continue;
+    const body = f.text.replace(/\(\s*[12]\s*학기\s*\)/g, m => ',' + ' '.repeat(m.length - 1));
+    for (const b of readBooks(body)) if (b.author) fn(st, f, b);
+  }
+}
+/* 쉼표가 빠져 두 권이 붙은 것 */
+function bookJoined(title) { return /\)\s*[^\s,，]/.test(title.replace(/^\s*\([^()]*\)\s*/, '')); }
+
+/* 학생 이름이나 학번이 든 글인지. 읽은 학생뿐 아니라 불러온 모든 학생으로 본다.
+   목록을 만들 때와 도서관에 보내기 바로 앞에서 두 번 쓴다. 두 글자 이름은 낱말 하나로 떨어져 있을 때만(흔한 글자와 겹침) */
+function bookGuard(allStudents) {
+  const long = new Set(), short = new Set(), hs = new Set();
+  for (const st of allStudents) { const n = stripForCompare(st.name || ''); if (n.length >= 3) long.add(n); else if (n.length === 2) short.add(n); if (st.h) hs.add(String(st.h)); }
+  return (text) => {
+    const t = String(text || ''), x = stripForCompare(t);
+    if (/\d{5,}/.test(x) || [...hs].some(h => x.includes(h))) return true;
+    for (const n of long) if (x.includes(n)) return true;
+    if (!short.size) return false;
+    return t.split(/[\s\p{P}\p{S}]+/u).some(w => short.has(w) || short.has(w.replace(/(?:이|가|은|는|의|와|과|님)$/, ''))) || short.has(x);
+  };
+}
+/* 겹치지 않는 책 목록. skip: 도서관에 묻지 않을 까닭 (name: 학생 이름이나 학번과 같은 글자가 있음, format: 형식부터 고쳐야 함) */
+function collectBooks(students, fieldsMap, allStudents) {
+  const by = new Map(), guard = bookGuard(allStudents || students);
+  eachBook(students, fieldsMap, (st, f, b) => {
+    const k = bookKey(b.title, b.author);
+    if (!by.has(k)) by.set(k, { k, title: b.title.replace(/\s+/g, ' '), author: b.author.replace(/\s+/g, ' '), who: [], skip: '' });
+    const x = by.get(k);
+    if (!x.who.some(w => w.h === st.h)) x.who.push({ h: st.h, name: st.name || '' });
+    if (bookJoined(b.title) || k.length > 150 || !stripForCompare(b.title)) x.skip = 'format';
+    else if (guard(b.title) || guard(b.author)) x.skip = 'name';
+  });
+  return [...by.values()].sort((a, b) => a.title.localeCompare(b.title, 'ko') || a.author.localeCompare(b.author, 'ko'));
+}
+
+/* ---------- 도서관 답 읽기 ---------- */
+function nlDocs(text) {
+  let j; try { j = JSON.parse(text); } catch (e) { throw Object.assign(new Error('format'), { code: 'format' }); }
+  if (j && (j.RESULT === 'ERROR' || j.ERR_CODE)) throw Object.assign(new Error('api'), { code: String(j.ERR_CODE || '000') });
+  const arr = Array.isArray(j) ? j : Object.values(j || {}).find(Array.isArray) || (j && +j.TOTAL_COUNT === 0 ? [] : null);
+  if (!arr) throw Object.assign(new Error('format'), { code: 'format' });
+  const clean = (v) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  return arr.filter(d => d && typeof d === 'object').map(d => {
+    const u = {}; for (const k of Object.keys(d)) u[k.toUpperCase()] = d[k];
+    return { title: clean(u.TITLE), vol: clean(u.VOL), series: clean(u.SERIES_TITLE), author: clean(u.AUTHOR), pub: clean(u.PUBLISHER), isbn: clean(u.EA_ISBN || u.SET_ISBN) };
+  }).filter(d => d.title);
+}
+
+/* 지은이 칸 → 사람 목록. 실제 모양: '저자 : 앙투안 드 생텍쥐페리;역자 : 가상;', '지은이: 리처드 바크 ;옮긴이: 공경희',
+   '크리스토퍼 킬리앙 지음 / 강만원 옮김', '강혜원,박영신,서계현 지음', '저자 : 저자 : 리처드 바크', '강혜원' */
+const BOOK_ROLE_END = /(?:^|\s)((?:글\s*[·,ㆍ]?\s*)?그림|쓰고 그림|지음|지은이|글|저|저자|씀|옮김|옮긴이|역|역자|번역|편역|엮음|엮은이|편|편저|원작|원저|감수|해설|사진|낭독)$/;
+function bookPeople(s) {
+  const out = [];
+  for (let part of String(s || '').split(/[;；/|]/)) {
+    part = part.trim(); let role = '', m;
+    while ((m = /^([가-힣()·ㆍ,\s]{1,14}?)\s*[:：]\s*/.exec(part))) { role = m[1]; part = part.slice(m[0].length).trim(); }
+    part = part.replace(/\s*외(?:\s*\d+\s*(?:인|명))?$/, '').replace(/\s*등$/, '');
+    if ((m = BOOK_ROLE_END.exec(part)) && m.index > 0) { role = role || m[1]; part = part.slice(0, m.index).trim(); }
+    part = part.replace(/\s*외(?:\s*\d+\s*(?:인|명))?$/, '');
+    const main = !role || /글|저자|지은|지음|저$|씀|쓰고|원작|원저/.test(role) && !/역/.test(role);
+    const kind = main ? 'main' : /역|옮/.test(role) ? 'trans' : 'extra';
+    for (const name of part.split(/[,，·ㆍ]/).map(x => x.trim()).filter(x => stripForCompare(x))) if (!out.some(p => p.name === name && p.kind === kind)) out.push({ name, kind });
+  }
+  return out;
+}
+function samePerson(a, b) {
+  const x = stripForCompare(a), y = stripForCompare(b);
+  if (!x || !y) return false; if (x.toLowerCase() === y.toLowerCase()) return true;
+  // 외국 이름은 성만 쓰기도 한다 ('생텍쥐페리' = '앙투안 드 생텍쥐페리'). 띄어 쓴 이름의 앞이나 뒤와 같을 때만
+  const [s, raw] = x.length < y.length ? [x.toLowerCase(), b] : [y.toLowerCase(), a];
+  const ws = raw.toLowerCase().split(/[\s.]+/).map(stripForCompare).filter(Boolean);
+  return s.length >= 2 && ws.length > 1 && ws.some((_, i) => ws.slice(i).join('') === s || ws.slice(0, i + 1).join('') === s);
+}
+function nearPerson(a, b) {
+  const x = stripForCompare(a), y = stripForCompare(b); const d = levenshtein(x, y), n = Math.max(x.length, y.length);
+  if (n >= 3 && d === 1 && Math.min(x.length, y.length) >= 2) return true;
+  if (n >= 6 && d === 2) return true;
+  return b.trim().split(/\s+/).some((t, i, arr) => arr.length > 1 && stripForCompare(t).length >= 4 && levenshtein(x, stripForCompare(t)) === 1);
+}
+
+/* 제목 비교: 띄어쓰기까지 본다. 문장부호는 뺀다 ('(교실밖) 국어여행' = '교실밖 국어여행') */
+function titleWords(s) { return String(s || '').replace(/[\p{P}\p{S}]+/gu, m => (/^[\-~:·]+$/.test(m) ? ' ' : '')).replace(/\s+/g, ' ').trim().toLowerCase(); }
+/* 제목의 여러 꼴 [글, 부제를 뗐는지]. 앞뒤 괄호('(신비아파트)', '(개정판)')를 뗀 것, 부제를 뗀 것, 권차를 붙인 것 */
+function titleForms(t, vol, series) {
+  const out = []; const add = (x, cut) => { x = String(x || '').trim(); if (x && stripForCompare(x) && !out.some(o => o[0] === x)) out.push([x, !!cut]); };
+  add(t);
+  const noHead = t.replace(/^\s*[(\[][^()\[\]]*[)\]]\s*/, ''); add(noHead);
+  for (const b of [t, noHead]) { add(b.replace(/\s*[(\[][^()\[\]]*[)\]]\s*$/, '')); const cut = b.split(/\s*[:=;]\s*|\s+[-/]\s+/)[0]; if (stripForCompare(cut).length >= 2) add(cut, true); }
+  if (vol) for (const [b, cut] of out.slice()) add(`${b} ${vol}`, cut);
+  if (series && stripForCompare(series).length >= 2) add(series);
+  return out;
+}
+const bookNoVol = (s) => { const x = stripForCompare(s); const y = x.replace(BOOK_VOLUME_END, ''); return y.length >= 2 ? y : x; };
+/* { how: 'same' | 'space' | 'near', form, sc } */
+function titleMatch(title, doc) {
+  const mine = titleForms(title), its = titleForms(doc.title, doc.vol, doc.series); let best = null;
+  const up = (how, form, sc) => { const r = { same: 3, space: 2, near: 1 }; if (!best || r[how] > r[best.how] || (how === best.how && sc > best.sc)) best = { how, form, sc }; };
+  for (const [a, cutA] of mine) for (const [b, cutB] of its) {
+    if (cutA && cutB) continue;   // '과학 이야기: 우주'와 '과학 이야기: 인체'는 다른 책
+    const x = stripForCompare(a).toLowerCase(), y = stripForCompare(b).toLowerCase();
+    if (titleWords(a) === titleWords(b)) { up('same', b, 1); continue; }
+    if (x === y) { up('space', b, 1); continue; }
+    if (bookNoVol(a) === bookNoVol(b)) { up(titleWords(a).replace(/\s*(?:\d+|[상중하])\s*권?$/, '') === titleWords(b).replace(/\s*(?:\d+|[상중하])\s*권?$/, '') ? 'same' : 'space', b, 0.99); continue; }
+    const sc = simRatio(x, y), short = Math.min(x.length, y.length);
+    if (short >= 3 && (sc >= 0.75 || levenshtein(x, y) === 1)) up('near', b, sc);
+    else if (short >= 4 && !cutA && !cutB && (y.includes(x) || x.includes(y))) up('near', b, Math.max(sc, 0.4));
+  }
+  return best;
+}
+/* 책 한 권과 도서관 자료를 견준다
+   v: ok 맞음, space 제목 띄어쓰기 다름, title 제목 다름, author 지은이 다름, trans 옮긴이나 그림 작가만 적음, some 여러 지은이 가운데 목록에 없는 사람이 있음, none 찾지 못함 */
+function judgeBook(book, docs) {
+  const mine = bookPeople(book.author); let best = null;
+  const rank = { ok: 0, space: 1, some: 2, trans: 3, author: 4, title: 5, both: 6, other: 7 };
+  const up = (v, d, form, sc, person, more) => { if (!best || rank[v] < rank[best.v] || (rank[v] === rank[best.v] && sc > best.sc)) best = Object.assign({ v, d, form, sc, person }, more); };
+  const others = new Map();
+  for (const d of docs) {
+    const tm = titleMatch(book.title, d); if (!tm) continue;
+    const ps = bookPeople(d.author); const main = ps.filter(p => p.kind === 'main'), mains = main.length ? main : ps.filter(p => p.kind !== 'trans');
+    const hit = mine.some(a => mains.some(p => samePerson(a.name, p.name)));
+    const miss = mine.filter(a => !ps.some(p => samePerson(a.name, p.name)));
+    const trans = !hit && ps.find(p => !mains.includes(p) && mine.some(a => samePerson(a.name, p.name)));
+    const near = !hit && !trans && mains.find(p => mine.some(a => nearPerson(a.name, p.name)));
+    const exact = tm.how !== 'near';
+    if (hit && miss.length && exact) up('some', d, tm.form, tm.sc, mine.filter(a => !miss.includes(a)).map(a => a.name).join(', '), { miss: miss.map(a => a.name).join(', ') });
+    else if (hit) up(tm.how === 'same' ? 'ok' : tm.how === 'space' ? 'space' : 'title', d, tm.form, tm.sc);
+    else if (trans && exact && mains.length) up('trans', d, tm.form, tm.sc, mains[0].name, { role: trans.kind });
+    else if (near) up(exact ? 'author' : 'both', d, tm.form, tm.sc, near.name);
+    else if (exact && mains.length) { const n = mains[0].name; const o = others.get(n) || { n: 0, d, form: tm.form }; o.n++; others.set(n, o); }
+  }
+  if (!best && others.size) { const [name, o] = [...others].sort((a, b) => b[1].n - a[1].n)[0]; best = { v: 'other', d: o.d, form: o.form, person: name }; }
+  if (!best) return { v: 'none' };
+  const v = best.v === 'both' ? 'title' : best.v === 'other' ? 'author' : best.v;
+  const r = { v, pub: best.d.pub, isbn: best.d.isbn, sure: best.v !== 'other' };
+  if (best.miss) r.miss = best.miss;
+  if (best.role) r.role = best.role;
+  if (v !== 'ok') { r.title = v === 'space' || v === 'title' ? best.form : book.title; r.author = best.person || book.author; }
+  return r;
+}
+/* 도서관에 물을 낱말 */
+function bookQueries(book) {
+  const t = book.title.replace(/^\s*[(\[][^()\[\]]*[)\]]\s*/, '').replace(/\s*[(\[][^()\[\]]*[)\]]\s*$/, '').split(/\s*[:=]\s*/)[0].trim() || book.title;
+  const a = (bookPeople(book.author)[0] || { name: book.author }).name;
+  return [{ title: t, author: a }, { title: t }, { author: a }];
+}
+/* 책 한 권 찾기. ask(변수) → 도서관 자료 배열. 맞는 책이면 한 번만 묻는다 */
+async function lookupBook(book, ask) {
+  let docs = [], r = { v: 'none' };
+  const qs = bookQueries(book);
+  for (let i = 0; i < qs.length; i++) {
+    docs = docs.concat(await ask(qs[i])); r = judgeBook(book, docs);
+    if (r.v === 'ok') return r;
+    if (i >= 1 && r.v !== 'none' && r.sure) return r;
+  }
+  return r;
+}
+
+/* ---------- 결과를 말로 ---------- */
+function bookReason(r) {
+  const q = (s) => `'${s}'${iyeyo(s)}`;
+  switch (r.v) {
+    case 'ok': return '국립중앙도서관 목록과 같아요';
+    case 'space': return `제목 띄어쓰기가 도서관 목록과 달라요. 목록의 제목은 ${q(r.title)}`;
+    case 'title': return `도서관 목록의 제목은 ${q(r.title)}. 책 제목을 확인해요`;
+    case 'some': return `적은 지은이 가운데 '${r.miss}'${iyeyo(r.miss) === '예요' ? '는' : '은'} 도서관 목록에 없어요. 지은이를 확인해요`;
+    case 'trans': return `지은이가 아니라 ${r.role === 'extra' ? '그림이나 감수를 맡은 사람' : '옮긴이'}${r.role === 'extra' ? '을' : '를'} 적었어요. 도서관 목록의 지은이는 ${q(r.author)}`;
+    case 'author': return `도서관 목록의 지은이는 ${q(r.author)}. 지은이를 확인해요`;
+    default: return '국립중앙도서관 ISBN 목록에서 찾지 못했어요. 제목과 지은이를 확인해요';
+  }
+}
+function bookSuggest(r) { return r.v === 'ok' || r.v === 'none' ? '' : `${r.title}(${r.author})`; }
+/* 찾아본 결과를 학생 지적으로 */
+function checkBookLookup(students, ctx, found) {
+  if (!found || !Object.keys(found).length) return;
+  eachBook(students, ctx.fieldsMap, (st, f, b) => {
+    const r = found[bookKey(b.title, b.author)]; if (!r || r.v === 'ok') return;
+    ctx.add(st, f, { sev: 'warn', rule: 'read-lookup', reason: bookReason(r), suggest: bookSuggest(r), ranges: [[b.s, b.e]] });
+  });
 }
 
 /* ===== parser.js ===== */
@@ -4199,6 +4423,7 @@ const IC = {
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   ok: svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  book: svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),
   trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
   file: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),
   eyeOff: svg('<path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.7M6.2 6.2A13.4 13.4 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
@@ -4515,6 +4740,7 @@ function listHtml() {
       <select data-act="status-f" aria-label="점검 상태">${['all', ...STATUS.map(s => s.key)].map(k => `<option value="${k}" ${u.status === k ? 'selected' : ''}>${k === 'all' ? '모든 상태' : STATUS_LABEL[k]}</option>`).join('')}</select>
       <input type="search" data-act="q" value="${escHtml(u.q)}" placeholder="학번, 이름, 사유로 찾기" aria-label="학번, 이름, 사유로 찾기">
       <button class="dt-btn dt-btn--weak dt-btn--s" data-act="rule-picker">${IC.filter}검사 종류${(App.state.rules.hiddenRules || []).length ? ` (숨김 ${(App.state.rules.hiddenRules || []).length})` : ''}</button>
+      ${hasBooks() ? `<button class="dt-btn dt-btn--weak dt-btn--s" data-act="books">${IC.book}책 확인</button>` : ''}
       <span class="spacer"></span>
       ${bulkN ? `<button class="dt-btn dt-btn--outline dt-btn--s" data-act="bulk-ok">지적 없는 ${bulkN}개 항목을 이상 없음으로 표시</button>` : ''}
     </div>
@@ -5091,9 +5317,10 @@ async function restoreBackup(file) {
 }
 async function clearAll() {
   $('#dlg').close();
-  const ok = await confirmDialog({ title: '모든 자료를 지울까요?', body: '불러온 생기부, 기준 자료, 점검 기록, 바꾼 규칙이 이 브라우저에서 지워져요. 지운 뒤에는 되돌릴 수 없어요.', ok: '모두 지우기', danger: true });
+  const ok = await confirmDialog({ title: '모든 자료를 지울까요?', body: '불러온 생기부, 기준 자료, 점검 기록, 바꾼 규칙, 도서관 인증키가 이 브라우저에서 지워져요. 지운 뒤에는 되돌릴 수 없어요.', ok: '모두 지우기', danger: true });
   if (!ok) return;
   try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  setNlKey('');
   App.state = freshState(); App.ui = Object.assign(App.ui, { g: null, c: null, h: null, view: 'list' }); runAll(); save(true); render(); toast('모든 자료를 지웠어요');
 }
 
@@ -5105,6 +5332,7 @@ function onClick(e) {
   const a = el.dataset.act, u = App.ui, S = App.state;
   if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button') || el.tagName === 'TEXTAREA') return;
   if (homeAct(a, el)) return;
+  if (bookAct(a, el)) return;
   switch (a) {
     case 'tab': u.tab = el.dataset.k; render(); $('#tabbtn-' + u.tab)?.focus(); break;
     case 'fsz': setFont(+el.dataset.k); break;
@@ -5223,6 +5451,7 @@ function onKey(e) {
   if (e.key === 'Enter' && tgt.matches('tr[data-act="row"]')) { tgt.click(); }
   if (e.key === 'Enter' && tgt.matches('input[data-act="pv-h"]')) { e.preventDefault(); tgt.blur(); }
   if (homeKey(e, tgt)) return;
+  if (bookKeydown(e, tgt)) return;
   // 학생 상세 단축키: Esc 목록으로, ← → 이전 다음 학생 (글을 쓰는 중이거나 창이 열려 있으면 쓰지 않음)
   const u = App.ui;
   if (u.tab !== 'check' || !u.h || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -5358,6 +5587,156 @@ function init() {
   render();
 }
 document.addEventListener('DOMContentLoaded', init);
+
+/* ===== bookui.js ===== */
+/* =====================================================================
+   독서: [책 확인] 창 (2026-12-22). 견주는 규칙은 books.js
+   - 국립중앙도서관 인증키는 선생님이 직접 받아 넣는다. 이 브라우저에만 두고 점검 자료와 백업 파일에는 넣지 않는다.
+   - 인증키가 없어도 책 목록을 보고 제목을 복사해 도서관 사이트에서 직접 찾아볼 수 있다.
+   ===================================================================== */
+const NL_KEY_STORE = STORE_KEY + '-nlkey';
+const NL_SITE = 'https://www.nl.go.kr/seoji/';
+const NL_KEY_PAGE = 'https://www.nl.go.kr/NL/contents/N31101010000.do';
+const NL_TIMEOUT = 20000;
+const BK = { run: null, err: '', keyEdit: false };
+
+function nlKey() { try { return (localStorage.getItem(NL_KEY_STORE) || '').trim(); } catch (e) { return ''; } }
+function setNlKey(v) { try { if (v) localStorage.setItem(NL_KEY_STORE, v); else localStorage.removeItem(NL_KEY_STORE); return true; } catch (e) { return false; } }
+function hasBooks() { return scopeStudents().some(st => (App.res.fieldsByH.get(st.h) || []).some(f => f.item === 'reading' && f.text)); }
+
+/* ---------- 도서관에 묻기 ---------- */
+function nlAsk(key, run) {
+  const guard = bookGuard(Object.values(App.state.students));
+  return async (p) => {
+    if (run.stop) throw Object.assign(new Error('stop'), { code: 'stop' });
+    if (guard(p.title) || guard(p.author)) throw Object.assign(new Error('private'), { code: 'private' });   // 마지막 확인: 학생 이름, 학번이 든 글은 보내지 않는다
+    const q = new URLSearchParams({ cert_key: key, result_style: 'json', page_no: '1', page_size: '50' });
+    if (p.title) q.set('title', p.title);
+    if (p.author) q.set('author', p.author);
+    const ctl = new AbortController(); run.ctls.add(ctl);
+    const t = setTimeout(() => ctl.abort(), NL_TIMEOUT);
+    try {
+      const res = await fetch(`${NL_API}?${q}`, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+      if (!res.ok) throw Object.assign(new Error('http'), { code: 'http' });
+      return nlDocs(await res.text());
+    } finally { clearTimeout(t); run.ctls.delete(ctl); }
+  };
+}
+function stopBooks(why) { const r = BK.run; if (!r) return; r.stop = true; r.why = r.why || why; for (const c of r.ctls) c.abort(); }
+async function runBooks(books) {
+  const list = books.filter(b => !b.skip);
+  if (BK.run || !list.length) return;
+  const run = { n: list.length, done: 0, fail: 0, stop: false, why: '', ctls: new Set() };
+  BK.run = run; BK.err = ''; drawBooks();
+  const ask = nlAsk(nlKey(), run); let i = 0, bad = 0;
+  const worker = async () => {
+    while (!run.stop && i < list.length) {
+      const b = list[i++];
+      try {
+        const r = await lookupBook(b, ask); delete r.sure;
+        (App.state.books = App.state.books || {})[b.k] = r; bad = 0; run.done++;
+      } catch (e) {
+        if (run.stop) return;
+        if (e.code === '010' || e.code === '011') { stopBooks('key'); return; }
+        run.fail++; run.code = e.code || 'net'; if (++bad >= 3) { stopBooks('net'); return; }
+      }
+      drawBookProgress();
+    }
+  };
+  await Promise.all([worker(), worker()]);   // 도서관 서버에 부담을 주지 않게 두 권씩만
+  BK.run = null;
+  if (run.why === 'key') { BK.err = '도서관이 인증키를 받지 않았어요. 인증키를 잘못 적었거나 아직 승인 전일 수 있어요. 확인하고 다시 저장해 주세요.'; BK.keyEdit = true; }
+  else if (run.why === 'net' && (run.code === 'format' || /^\d+$/.test(run.code))) BK.err = '도서관 사이트가 답을 제대로 보내지 않았어요. 잠시 뒤에 다시 찾아 주세요.';
+  else if (run.why === 'net') BK.err = '도서관 사이트에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 찾아 주세요. 학교 인터넷에서 막혔을 수도 있어요.';
+  else if (run.fail) BK.err = `${run.fail}권은 도서관에서 답을 받지 못했어요. 한 번 더 찾아 주세요.`;
+  runAll(); save(); render();
+  if ($('#dlg').open && $('#dlg .bookdlg')) drawBooks();
+  if (!BK.err) toast(run.stop ? `찾기를 멈췄어요. ${run.done}권까지 살펴봤어요` : `책 ${run.done}권을 살펴봤어요`);
+}
+
+/* ---------- 화면 ---------- */
+function bookRow(b, note, acts) {
+  return `<li><div class="bk-m"><div class="bk-t"><b>${escHtml(b.title)}</b>(${escHtml(b.author)}) <span class="muted num">${b.who.length}명</span></div>${note ? `<div class="bk-n">${note}</div>` : ''}</div><div class="bk-a">${acts.map(([a, l]) => `<button type="button" class="dt-btn dt-btn--ghost dt-btn--s" data-act="${a}" data-b="${escHtml(b.k)}" aria-label="${escHtml(b.title)} ${l}">${l}</button>`).join('')}</div></li>`;
+}
+function bookGroup(title, rows, open) {
+  return rows.length ? `<details class="bk-g" ${open ? 'open' : ''}><summary>${title} <span class="num">${rows.length}권</span>${IC.down}</summary><ul>${rows.join('')}</ul></details>` : '';
+}
+function bookLists() {
+  const found = App.state.books || {}; const all = collectBooks(scopeStudents(), App.res.fieldsByH, Object.values(App.state.students));
+  const bad = [], ok = [], todo = [], self = [];
+  for (const b of all) { const r = found[b.k]; if (r && r.v === 'ok') ok.push(b); else if (b.skip) self.push(b); else (r ? bad : todo).push(b); }
+  return { found, all, bad, ok, todo, self };
+}
+function drawBooks() {
+  const d = $('#dlg'); const L = bookLists(); const key = nlKey(); const run = BK.run;
+  const opened = new Map([...d.querySelectorAll('.bk-g')].map(x => [x.querySelector('summary').textContent.replace(/\s*\d+권$/, ''), x.open]));
+  const box = d.querySelector('.bk-list'); const top = box ? box.scrollTop : 0;
+  const isOpen = (t, def) => (opened.has(t) ? opened.get(t) : def);
+  const COPY = ['bk2-copy', '제목 복사'], CHK = run ? [COPY] : [COPY, ['bk2-ok', '맞는 책으로 표시']];   // 찾는 중에는 표시를 바꾸지 않는다
+  const SKIP = { name: '학생 이름이나 학번과 같은 글자가 있어 도서관에 보내지 않아요. 직접 확인해 주세요', format: '쉼표나 괄호를 먼저 고친 뒤 다시 불러와 주세요' };
+  const fix = (r) => bookSuggest(r) ? `<div class="bk-s">수정 제안 <b>${escHtml(bookSuggest(r))}</b></div>` : '';
+  const groups = [
+    bookGroup('확인할 책', L.bad.map(b => bookRow(b, escHtml(bookReason(L.found[b.k])) + fix(L.found[b.k]), CHK)), isOpen('확인할 책', true)),
+    bookGroup('직접 확인할 책', L.self.map(b => bookRow(b, SKIP[b.skip], b.skip === 'name' ? CHK : [COPY])), isOpen('직접 확인할 책', true)),
+    bookGroup('아직 찾지 않은 책', L.todo.map(b => bookRow(b, '', CHK)), isOpen('아직 찾지 않은 책', !L.bad.length)),
+    bookGroup('맞는 책', L.ok.map(b => bookRow(b, L.found[b.k].hand ? '선생님이 맞다고 표시했어요' : L.found[b.k].pub ? escHtml(`도서관 목록과 같아요 (${L.found[b.k].pub})`) : '도서관 목록과 같아요', L.found[b.k].hand ? run ? [] : [['bk2-undo', '표시 지우기']] : [])), isOpen('맞는 책', false)),
+  ].join('');
+  const needKey = !key || BK.keyEdit;
+  const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const keyBox = needKey ? `<h3>인증키로 한 번에 찾기</h3><div class="bk-key"><label class="field"><span>국립중앙도서관 인증키</span><input id="nlKey" autocomplete="off" spellcheck="false" value="${escHtml(key)}" placeholder="받은 인증키 붙여 넣기"></label><button type="button" class="dt-btn dt-btn--weak" data-act="bk2-key">인증키 저장</button></div>
+      <p class="hint">${link(NL_KEY_PAGE, '인증키 신청 안내')}에서 회원 가입을 하고 신청하면, 도서관 담당자가 승인한 뒤에 쓸 수 있어요. 인증키는 이 브라우저에만 저장돼요.</p>
+      ${key ? '' : `<h3>인증키 없이 직접 찾기</h3><p class="hint">아래 목록에서 제목을 복사해 ${link(NL_SITE, '도서관 검색 페이지')}에서 찾아보고, 맞으면 [맞는 책으로 표시]를 눌러요.</p>`}`
+    : `<p class="hint">인증키를 저장해 두었어요. <button type="button" class="linkish" data-act="bk2-keyedit">인증키 바꾸기</button> <button type="button" class="linkish" data-act="bk2-keydel">인증키 지우기</button></p>`;
+  const again = L.bad.length;
+  const main = run ? '<button type="button" class="dt-btn dt-btn--weak" data-act="bk2-stop">그만 찾기</button>'
+    : needKey ? '' : L.todo.length ? `<button type="button" class="dt-btn dt-btn--primary" data-act="bk2-run">도서관에서 ${L.todo.length}권 찾기</button>`
+      : again ? `<button type="button" class="dt-btn dt-btn--weak" data-act="bk2-again">확인할 책 ${again}권 다시 찾기</button>` : '';
+  d.innerHTML = `<div class="bookdlg"><h2>책 확인</h2>
+    <p>${escHtml(scopeLabel())} 독서활동의 책 <b class="num">${L.all.length}</b>권이 국립중앙도서관 ISBN 목록에 있는지, 제목과 지은이가 맞는지 살펴봐요.</p>
+    ${L.ok.length + L.bad.length && !run ? `<p class="bk-sum">${[['맞는 책', L.ok], ['확인할 책', L.bad], ['직접 확인할 책', L.self], ['아직 찾지 않은 책', L.todo]].filter(x => x[1].length).map(x => `${x[0]} <span class="num">${x[1].length}</span>권`).join(', ')}</p>` : ''}
+    <p class="hint">도서관에는 책 제목과 지은이만 보내요. 학생 이름과 학번은 보내지 않아요.</p>
+    ${run ? `<div class="bk-prog" role="status"><span id="bkProg"></span><div class="h-meter"><i id="bkBar"></i></div></div>` : keyBox}
+    ${BK.err ? `<div class="note warn" role="alert">${IC.alert}<div>${escHtml(BK.err)}</div></div>` : ''}
+    <div class="bk-list" tabindex="-1">${groups || '<p class="muted">읽을 수 있는 책이 없어요</p>'}</div>
+    <div class="acts"><button type="button" class="dt-btn dt-btn--weak" data-act="bk2-close">닫기</button>${main}</div></div>`;
+  if (run) drawBookProgress();
+  const nb = d.querySelector('.bk-list'); if (nb) nb.scrollTop = top;
+  if (!d.open) { d.addEventListener('close', () => { stopBooks('close'); BK.keyEdit = false; BK.err = ''; }, { once: true }); d.showModal(); }
+}
+function drawBookProgress() {
+  const r = BK.run, t = $('#bkProg'), b = $('#bkBar'); if (!r || !t || !b) return;
+  t.textContent = `도서관에서 찾는 중이에요. ${r.n}권 가운데 ${r.done}권을 살펴봤어요`; b.style.width = `${Math.round((r.done + r.fail) / r.n * 100)}%`;
+}
+/* 창 안의 단추를 다시 그린 뒤에도 자리를 잃지 않게 */
+function bookChanged(sel) { runAll(); save(); render(); drawBooks(); const el = sel && $('#dlg ' + sel); (el || $('#dlg .bk-list')).focus(); }
+
+function bookAct(a, el) {
+  if (a === 'books') { BK.err = ''; BK.keyEdit = false; drawBooks(); return true; }
+  if (!a.startsWith('bk2-')) return false;
+  const found = App.state.books = App.state.books || {}; const L = bookLists(); const b = L.all.find(x => x.k === el.dataset.b);
+  switch (a.slice(4)) {
+    case 'close': $('#dlg').close(); break;
+    case 'run': runBooks(L.todo); break;
+    case 'again': runBooks(L.bad); break;
+    case 'stop': stopBooks('user'); break;
+    case 'copy': if (b) copyText(b.title).then(ok => toast(ok ? '책 제목을 복사했어요. 도서관 검색창에 붙여 넣으세요' : '복사하지 못했어요. 다시 시도해 주세요')); break;
+    case 'ok': if (b && !BK.run) { found[b.k] = { v: 'ok', hand: 1 }; bookChanged(); } break;
+    case 'undo': if (b && !BK.run) { delete found[b.k]; bookChanged(); } break;
+    case 'key': {
+      const v = ($('#nlKey').value || '').trim();
+      if (!v) { BK.err = '인증키를 붙여 넣고 저장해 주세요.'; drawBooks(); $('#nlKey').focus(); break; }
+      if (!setNlKey(v)) { BK.err = '브라우저 저장 공간을 쓸 수 없어 인증키를 저장하지 못했어요.'; drawBooks(); break; }
+      BK.err = ''; BK.keyEdit = false; drawBooks(); ($('#dlg [data-act="bk2-run"]') || $('#dlg [data-act="bk2-close"]')).focus(); break;
+    }
+    case 'keyedit': BK.keyEdit = true; drawBooks(); $('#nlKey').focus(); break;
+    case 'keydel': setNlKey(''); BK.err = ''; drawBooks(); $('#nlKey').focus(); break;
+  }
+  return true;
+}
+function bookKeydown(e, tgt) {
+  if (e.key !== 'Enter' || tgt.id !== 'nlKey' || e.isComposing) return false;
+  e.preventDefault(); bookAct('bk2-key', tgt); return true;
+}
 
 /* ===== home.js ===== */
 /* =====================================================================
@@ -5574,10 +5953,11 @@ function guideCardHtml() {
 
 const FAQ = [
   ['글자가 너무 작아요.', "오른쪽 위 '글자' 옆의 가 단추 4개 중 하나를 눌러요. 오른쪽으로 갈수록 커지고, 고른 크기는 이 브라우저에 기억돼요. 인쇄하는 요청서는 늘 같은 크기예요."],
-  ['학생 자료는 어디에 저장되나요?', '이 컴퓨터의 이 브라우저 안에만 저장돼요. 인터넷으로 보내지 않고, 다른 컴퓨터나 다른 브라우저에서는 보이지 않아요. 불러올 때 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.'],
+  ['학생 자료는 어디에 저장되나요?', '이 컴퓨터의 이 브라우저 안에만 저장돼요. 다른 컴퓨터나 다른 브라우저에서는 보이지 않고, 학생 이름과 서술 내용은 인터넷으로 보내지 않아요. [책 확인]에서 찾기를 누를 때만 책 제목과 지은이를 국립중앙도서관에 보내요. 불러올 때 주민등록번호는 가리고, 주소가 적힌 줄은 읽지 않아요.'],
   ['다른 컴퓨터에서 이어서 하려면요?', '오른쪽 위 [백업]에서 백업 파일을 내려받고, 다른 컴퓨터에서 [백업 파일 불러오기]로 열어요. 백업 파일에는 학생 정보가 들어 있으니 안전한 곳에 보관해요.'],
   ['다 쓴 자료는 어떻게 지우나요?', '한 반씩 지울 때는 [불러오기] 아래 목록의 [이 반 자료 지우기], 모두 지울 때는 [백업]의 [이 브라우저의 모든 자료 지우기]를 눌러요. 지운 자료는 되돌릴 수 없어요.'],
   ['PDF를 넣었더니 읽을 수 없다고 나와요.', 'NEIS에서 내려받은 PDF는 글자가 그림으로 저장돼 있어요. [엑셀내려받기]로 받거나, 출력 화면의 [저장]에서 XLS로 받아 넣어 주세요.'],
+  ['독서활동의 책 제목과 지은이가 맞는지 볼 수 있나요?', '[점검]의 지적 표 위에 있는 [책 확인]을 눌러요. 국립중앙도서관 ISBN 목록과 견줘 제목이나 지은이가 다른 책을 알려 줘요. 도서관에서 받은 인증키가 필요하고, 없으면 제목을 복사해 도서관 검색 페이지에서 직접 찾아볼 수 있어요.'],
   ['금지어나 글자수 기준을 바꾸고 싶어요.', '[규칙 설정]에서 바꿀 수 있어요. 바꾸면 바로 다시 검사하고, 이 브라우저에 저장돼요.'],
   ['다른 선생님도 같이 써도 되나요?', '이 앱 주소를 알려 주면 돼요. 자료는 각자 브라우저에만 저장돼서 서로 섞이지 않아요.'],
   ['새로 고친 기능이 보이지 않아요.', 'Ctrl+F5로 새로 고침해요. 불러온 학생 자료는 지워지지 않아요.'],
@@ -5602,7 +5982,7 @@ function renderHome() {
   } else {
     main = `<p class="lead">NEIS에서 내려받은 생기부 파일을 넣으면 금지어, 글자수, 띄어쓰기, 자주 틀리는 표현을 학생별로 찾아 주고 담임 선생님께 보낼 수정 요청서까지 만들어 줘요.</p>
       <div class="row hero-acts"><button class="dt-btn dt-btn--primary" data-act="tab" data-k="import">생기부 불러오기${IC.right}</button><button class="dt-btn dt-btn--weak" data-act="g-jump" data-to="guide-start">사용 안내 보기</button></div>
-      <p class="safe">${IC.lock}학생 자료는 이 컴퓨터의 브라우저에만 저장되고, 인터넷으로 보내지 않아요.</p>`;
+      <p class="safe">${IC.lock}학생 자료는 이 컴퓨터의 브라우저에만 저장되고, 학생 이름과 서술 내용은 인터넷으로 보내지 않아요.</p>`;
   }
   $('#tab-home').innerHTML = `<div class="page home">
     <section class="card hero"><h1>생기부 점검 도우미</h1>${main}</section>
