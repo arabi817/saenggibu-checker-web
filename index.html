@@ -2253,8 +2253,8 @@ function checkCommon(st, field, ctx) {
   for (const w of C.conj) {
     const re = new RegExp(`(?<![가-힣])${escRe(w)}(?=[\\s,])`, 'g'); let m; const ranges = [];
     while ((m = re.exec(t))) {
-      const before = t.slice(Math.max(0, m.index - 3), m.index);
-      if (/(?:에|을|를|과|와)\s*$/.test(before)) continue;   // '~에 따라서'
+      if (w === '그리고') { if (isDrawing(t, m.index, m.index + w.length)) continue; }   // '그림으로 그리고'는 그리다
+      else if (/(?:(?:에|을|를|과|와)|(?:보|듣|읽)고)\s*$/.test(t.slice(Math.max(0, m.index - 4), m.index))) continue;   // '~에 따라서', '듣고 따라서 말함'
       ranges.push([m.index, m.index + w.length]);
     }
     if (ranges.length) ctx.add(st, field, { sev: 'warn', rule: 'conj', reason: `접속어 '${w}' ${ranges.length}곳`, suggest: '접속어 없이 문장 잇기', ranges });
@@ -2296,6 +2296,40 @@ function checkCommon(st, field, ctx) {
     if (ranges.length) ctx.add(st, field, { sev: hard ? 'error' : 'warn', rule: 'newline', reason: `줄바꿈 ${ranges.length}곳 (줄바꿈은 종이 매수만 늘려요)`, suggest: '줄바꿈 없이 한 문단으로', ranges, match: '⏎' });
   }
 }
+/* '그리고'가 접속어가 아니라 '그림을 그리다'인지 (사용자 신고 2026-12-22: '감정을 그림으로 그리고 짝과 함께'를 접속어로 잘못 잡음).
+   접속어는 문장 첫머리, 쉼표 뒤, '~하고' 뒤, 조사 없는 이름씨 뒤('노력 그리고 끈기')에 온다. 조사나 어찌씨 뒤면 그리다로 본다 */
+const DRAW_THING = /(?:그림|그래프|지도|만화|웹툰|캐릭터|포스터|도형|도안|도면|설계도|약도|평면도|전개도|겨냥도|구상도|조감도|모식도|개념도|구조도|흐름도|순서도|가계도|일기도|회로|회로도|미로|마인드맵|생각그물|스케치|삽화|풍경화|정물화|자화상|초상화|인물화|수묵화|민화|벽화|단면도|다이어그램|화살표|낙서)$/;
+const DRAW_NEAR = /그림|그래프|스케치|색칠|채색|색연필|물감|도화지|크레파스|사인펜|연필|만화|포스터|캐릭터|초상화|자화상|풍경|전개도|도형|회로도/;
+const DRAW_NEXT = /^(?:색칠|칠하|칠함|채색|오리|오려|자르|잘라|붙이|붙여|꾸미|꾸며)/;
+// 조사나 어찌씨처럼 끝나지만 이름씨인 말: '온도 그리고 습도', '진로 그리고 학업'
+const DRAW_NOUN = /(?:(?:온|습|속|태|정|각|제|농|밀|강|빈|고|위|경|시|의|척|난이|이해|완성|참여|집중|만족|신뢰|선호|정확|친밀)도|불만|(?:^|고속)도로|(?:언|영|국|단|용|본|독일)어|(?:참|기|수)여|(?:이|오|화|피|방|올|새|견|저)해|(?:독|순|질|정|도|문|부|보고|계획|설명|안내|제안)서|[자육유]아|[격배고염우]려|무게|(?:결|효|성|사|교|학)과|[나길깊넓높차놀]이|종이|어린이)$/;
+const DRAW_ADV = /(?:직접|함께|같이|잘|다시|먼저|각자|각각|따로|서로|모두|매일|번갈아|스스로|더|많이|하나씩|손수|미리|또|계속|가장|제일|조금|꼼꼼이|(?:한|두|세|네|여러)\s*[번장])$/;
+function isDrawing(t, i, e) {
+  const bef = t.slice(Math.max(0, i - 60), i), raw = bef.replace(/\s+$/, ''), aft = t.slice(e, e + 24).replace(/^[\s,]+/, '');
+  if (!raw || /[.!?]$/.test(raw) || /\n\s*\n\s*$/.test(bef)) return false;   // 문장 첫머리
+  const art = DRAW_NEXT.test(aft);
+  if (/고$/.test(raw.replace(/,$/, ''))) return art || /(?:오리|자르|칠하|접)고,?$/.test(raw);   // '오리고 그리고 붙이며'
+  if (/^(?:있|싶)/.test(aft)) return true;
+  const w = (/[가-힣]+$/.exec(raw) || [''])[0];
+  if (!w) return false;                                                        // 쉼표, 괄호, 따옴표, 숫자 뒤
+  if (DRAW_THING.test(w)) return true;
+  if (DRAW_NOUN.test(w)) return art;
+  // '빠르게 그리고 정확하게', '경제적으로 그리고 사회적으로'는 나란히 잇는 접속어. 그림 이야기면 그리다
+  const adv = /(?:으로|로|게|히|함께|같이|스스로)$/;
+  if (adv.test(w) && adv.test((/^[가-힣]+/.exec(aft) || [''])[0])) {
+    const a = t.slice(Math.max(0, i - 120), i).split(/[.!?]\s/).pop(), b = t.slice(e, e + 60).split(/[.!?](?:\s|$)/)[0];
+    // '마음을 색으로 그리고 영어로 말함'은 그리다, '마음으로 그리고 행동으로 실천함'은 접속어
+    return DRAW_NEAR.test(a + ' ' + b) || (/[^적]으?로$/.test(w) && /[가-힣][을를]\s/.test(a));
+  }
+  if (DRAW_ADV.test(raw)) return true;
+  const f = (n) => w.length > n ? finalOf(w[w.length - 1 - n]) : -1;            // 조사 앞 글자의 받침 (-1이면 조사가 아님)
+  if (/으로$/.test(w)) return f(2) > 0;
+  if (/로$/.test(w)) return f(1) === 0 || f(1) === 8;
+  if (/[을이은과]$/.test(w)) return f(1) > 0 || (/이$/.test(w) && art);
+  if (/[를가는와]$/.test(w)) return f(1) === 0;
+  return /(?:에|서|게|히|도|만|까지|부터|처럼|보다|만큼|대로|씩|마다|듯|듯이|째|며|여|어|아|려|워|해|져|떠|꿔|눠|겨|쳐|켜|펴|골라|따라|잘라|타내)$/.test(w) || art;
+}
+
 /* 빈 줄(줄바꿈 두 번 이상) 자리: NEIS 내려받기에서 한 칸에 기록 여럿을 이어 붙인 경계 */
 function recordSeps(t) { const out = []; const re = /\n[ \t]*\n\s*/g; let m; while ((m = re.exec(t || ''))) out.push([m.index, m.index + m[0].length]); return out; }
 function blankLineParts(t) {
