@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <title>생기부 점검 도우미</title>
 <!--
-  생기부 점검 도우미 1.0.0 (빌드 2026-12-23)
+  생기부 점검 도우미 1.0.0 (빌드 2026-12-24)
   학교생활기록부 점검용 단일 HTML. 인터넷 연결 없이 작동하고 학생 이름, 학번, 서술 내용을 외부로 보내지 않는다.
   [책 확인]을 쓸 때만 책 제목과 지은이를 국립중앙도서관에 보내 ISBN 목록과 견준다.
   학생 자료는 이 브라우저의 메모리와 localStorage에만 저장된다.
@@ -2206,8 +2206,10 @@ function checkCommon(st, field, ctx) {
   for (const [name, v] of sp) {
     const chars = [...v.chars].join(' ');
     let reason = `특수문자 ${name}(${chars}) ${v.ranges.length}곳`;
-    if (v.info.note) reason += `. ${v.info.note}`;
-    ctx.add(st, field, { sev: specialSev, rule: 'special', reason, suggest: name === '따옴표' ? '따옴표 빼기' : name === '가운데점' ? '쉼표나 "와/과"로 바꾸기' : '기호 빼기', ranges: v.ranges, match: name });
+    // 책 제목은 ISBN에 등록된 그대로 적는다. 특수문자를 피하라는 지침은 서술형 항목에만 해당 (2026-12-24)
+    if (kind === 'reading') reason += '. 책 제목은 등록된 그대로 적어요. 제목에 원래 있는 글자면 그대로 둬요';
+    else if (v.info.note) reason += `. ${v.info.note}`;
+    ctx.add(st, field, { sev: specialSev, rule: 'special', reason, suggest: kind === 'reading' ? 'ISBN에 등록된 제목 그대로' : name === '따옴표' ? '따옴표 빼기' : name === '가운데점' ? '쉼표나 "와/과"로 바꾸기' : '기호 빼기', ranges: v.ranges, match: name });
   }
 
   /* 줄 앞 번호, 글머리 */
@@ -2947,22 +2949,26 @@ function checkVolunteer(st, fields, ctx) {
   }
 }
 
-/* 독서: 도서명(저자), 쉼표로 나눔 */
+/* 독서: 도서명(저자), 쉼표로 나눔.
+   책은 '(저자)'로 끝나므로, '(저자)' 없이 쉼표로 끝난 조각은 다음 조각과 한 제목이다: '로봇 시대, 인간의 일(구본권)', '총, 균, 쇠(…)' (사용자 신고 2026-12-24)
+   줄바꿈(학기 표시 자리 포함)은 언제나 책 사이. 뒤에 '(저자)'가 끝내 없으면 조각마다 따로 돌려준다. lead: 제목에 이어 붙인 앞 조각들 */
 function readBooks(text) {
-  const out = []; let depth = 0, start = 0;
+  const out = []; let depth = 0, start = 0, wait = [];
   const t = String(text || '');
-  const push = (s, e) => {
-    const raw = t.slice(s, e); const lead = raw.length - raw.replace(/^\s+/, '').length;
-    const body = raw.trim(); if (!body) return;
-    const m = /^(.*)\(([^()]*)\)$/.exec(body);
-    out.push({ s: s + lead, e: s + lead + body.length, raw: body, title: m ? m[1].trim() : body, author: m ? m[2].trim() : null });
+  const flush = () => { out.push(...wait); wait = []; };
+  const push = (s, e, soft) => {
+    const raw = t.slice(s, e), body = raw.trim(), s0 = s + raw.length - raw.replace(/^\s+/, '').length, e0 = s0 + body.length;
+    if (!body) { if (!soft) flush(); return; }
+    if (!/\([^()]*\)$/.test(body)) { wait.push({ s: s0, e: e0, raw: body, title: body, author: null }); if (!soft) flush(); return; }
+    const from = wait.length ? wait[0].s : s0, full = t.slice(from, e0), m = /^([^]*)\(([^()]*)\)$/.exec(full);
+    out.push({ s: from, e: e0, raw: full, title: m[1].trim(), author: m[2].trim(), lead: wait.map(w => w.title) }); wait = [];
   };
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (c === '(') depth++; else if (c === ')') depth = Math.max(0, depth - 1);
-    else if ((c === ',' || c === '，' || c === '\n') && depth === 0) { push(start, i); start = i + 1; }   // 칸 안 줄바꿈도 책 사이로 본다
+    else if ((c === ',' || c === '，' || c === '\n') && depth === 0) { push(start, i, c !== '\n'); start = i + 1; }   // 칸 안 줄바꿈도 책 사이로 본다
   }
-  push(start, t.length);
+  push(start, t.length, false);
   return out;
 }
 function checkReading(st, field, ctx) {
@@ -2978,7 +2984,7 @@ function checkReading(st, field, ctx) {
     const counts = {}; for (const [s, e] of marks) { const k = t.slice(s, e).replace(/\s/g, ''); counts[k] = (counts[k] || 0) + 1; }
     const dup = Object.values(counts).some(c => c > 1);
     if (!auto || dup) ctx.add(st, field, { sev: 'warn', rule: 'read-sem', reason: '(1학기), (2학기)는 자동으로 붙어요. 직접 입력했으면 빼요', ranges: marks });
-    body = t.replace(semRe, m2 => ',' + ' '.repeat(m2.length - 1));   // 학기 표시는 묶음 구분자로 본다
+    body = t.replace(semRe, m2 => '\n' + ' '.repeat(m2.length - 1));   // 학기 표시는 묶음 구분자로 본다
   }
   const books = readBooks(body);
   const badFmt = books.filter(b => !b.author && b.author !== '');
@@ -3279,6 +3285,7 @@ function fixesOf(f, text) {
     case 'spelling': return f.suggest ? rs.map(([s, e]) => ({ s, e, rep: f.suggest })) : [];
     case 'newline': return rs.map(([s, e]) => ({ s, e, rep: ' ' }));
     case 'special': {
+      if (f.item === 'reading') return [];   // 책 제목은 고치지 않는다 ('의학·생명계열'을 '의학, 생명계열'로 바꾸면 안 됨)
       return rs.map(([s, e]) => {
         const ch = text.slice(s, e);
         if (/[·ㆍ•・∙]/.test(ch)) {
@@ -3335,6 +3342,16 @@ function crossBooks(students, ctx, found) {
   });
   // 도서관에서 찾아본 책은 그 결과(read-lookup)를 따른다
   const flagged = new Set(all.filter(x => found && found[bookKey(x.b.title, x.b.author)]));
+  // 쉼표로 이어 읽은 제목이 사실은 저자를 빠뜨린 책인지: 앞 조각이 다른 곳에 저자와 함께 적힌 책이거나, 뒤 조각만 적은 학생이 더 많을 때 ('어린 왕자, 데미안(헤르만 헤세)')
+  const nT = new Map(), nTA = new Map(); for (const x of all) { nT.set(x.tk, (nT.get(x.tk) || 0) + 1); const k = x.tk + '|' + x.ak; nTA.set(k, (nTA.get(k) || 0) + 1); }
+  for (const x of all) {
+    if (flagged.has(x) || !(x.b.lead || []).length) continue;
+    const last = x.b.title.slice(Math.max(x.b.title.lastIndexOf(','), x.b.title.lastIndexOf('，')) + 1);
+    const miss = x.b.lead.find(w => nT.has(bookTitleKey(w))) || ((nTA.get(bookTitleKey(last) + '|' + x.ak) || 0) > nTA.get(x.tk + '|' + x.ak) ? x.b.lead[x.b.lead.length - 1] : '');
+    if (!miss) continue;
+    flagged.add(x);
+    ctx.add(x.st, x.f, { sev: 'warn', rule: 'read-author', reason: `'${miss}'의 저자가 빠진 것 같아요. 제목 안에 쉼표가 있는 한 권이면 그대로 둬요`, suggest: '도서명(저자)', ranges: [[x.b.s, x.b.e]] });
+  }
   const byT = new Map(); for (const x of all) { if (!byT.has(x.tk)) byT.set(x.tk, []); byT.get(x.tk).push(x); }
   for (const list of byT.values()) {
     const cnt = new Map(); for (const x of list) cnt.set(x.ak, (cnt.get(x.ak) || 0) + 1);
@@ -3476,7 +3493,7 @@ function bookKey(title, author) { return `${title}(${author})`.replace(/\s+/g, '
 function eachBook(students, fieldsMap, fn) {
   for (const st of students) for (const f of fieldsMap.get(st.h) || []) {
     if (f.item !== 'reading' || !f.text) continue;
-    const body = f.text.replace(/\(\s*[12]\s*학기\s*\)/g, m => ',' + ' '.repeat(m.length - 1));
+    const body = f.text.replace(/\(\s*[12]\s*학기\s*\)/g, m => '\n' + ' '.repeat(m.length - 1));
     for (const b of readBooks(body)) if (b.author) fn(st, f, b);
   }
 }
